@@ -1,0 +1,41 @@
+% !TeX root = ../main.tex
+\section{Implementasi dan verifikasi}
+\subsection{Antarmuka dan alur program}
+Model disimpan dalam satu file native NetLogo yang memuat kode, antarmuka, dan tab Info. Pengguna dapat menekan SETUP untuk memulai run baru, GO untuk menjalankan atau menghentikan simulasi, serta STEP untuk memajukan satu tick saat simulasi berhenti. Kontrol mengatur populasi, batas gerak, bobot aturan, radius, noise, seed, dan jadwal handover. Pemimpin dibedakan melalui label L1 sampai L5, warna peran, dan ukuran lebih besar.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/swarm.png}
+\caption{Keluaran model native pada 20 detik simulasi dengan konfigurasi antarmuka 140 burung. Pilot kuantitatif menggunakan 30 burung, sehingga gambar ini merupakan ilustrasi implementasi, bukan snapshot run pilot.}
+\label{fig:world}
+\end{figure}
+\FloatBarrier
+
+Prosedur \kode{go} menerapkan perubahan populasi, mencatat perubahan parameter, menghitung gerak dua fase, lalu memajukan tick. Data disampel setiap enam tick atau 0,2 detik. Handover diproses saat tick target tercapai dan status recovery dievaluasi setiap tick.
+
+Empat file CSV menyimpan time series, event, recovery, dan metadata. Setiap sampel memuat metrik, seed asli run, identitas pemimpin, jumlah handover, dan parameter saat itu. Event mencatat waktu serta ID sebelum dan sesudah pergantian. Riwayat tidak memakai ring buffer, dan ekspor menolak nama target yang sudah ada agar data sebelumnya tidak tertimpa.
+
+\subsection{Verifikasi fungsi}
+Verifikasi dijalankan pada NetLogo 6.4.0 melalui HeadlessWorkspace dan aplikasi grafis aslinya. Sebanyak 21 tes model/regresi serta satu smoke test runner eksperimen lulus. Cakupan utamanya dirangkum pada Tabel~\ref{tab:tests}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Cakupan verifikasi implementasi.}
+\label{tab:tests}
+\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}Y@{}}
+\toprule
+Aspek & Pemeriksaan \\
+\midrule
+Peran pemimpin & Tepat lima role unik saat setup, resize, switch-all, dan promosi tunggal. \\
+Kontinuitas & Posisi dan velocity tidak meloncat pada tick handover. \\
+Dinamika & Separation menolak tetangga; kecepatan dan posisi tetap dalam batas. \\
+Reproduksi & Seed dan urutan kontrol sama menghasilkan trajectory sama; pembacaan metrik tidak mengubah RNG model. \\
+Jadwal dan recovery & Target 5/15/30 detik tepat tick; baseline, delayed recovery, dan status censoring diperiksa. \\
+Penyimpanan & Run 620 detik mempertahankan 3.101 sampel, termasuk keadaan awal; ekspor dibaca ulang dan overwrite ditolak. \\
+Antarmuka & Tombol setup, step, go/pause, handover, promosi, preset, dan ekspor diaktifkan pada widget native. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+Tes tersebut memeriksa kesesuaian program terhadap aturan yang dirancang. Tes tidak membuktikan bahwa lintasan virtual, bobot interaksi, atau waktu pemulihan model sama dengan kawanan pada video.

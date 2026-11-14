@@ -1,0 +1,239 @@
+{
+  "window_seconds": [
+    20,
+    60
+  ],
+  "run_duration_seconds": 60,
+  "population": 30,
+  "seeds": [
+    101,
+    202,
+    303
+  ],
+  "intervals": [
+    5,
+    15,
+    30
+  ],
+  "integration": "trapezoidal over sampled metrics",
+  "runs": [
+    {
+      "seed": 101,
+      "interval": 5,
+      "alignment": 0.29881613356342257,
+      "distance": 8.837861014331475,
+      "handovers": 8,
+      "recovered": 4,
+      "censored": 3,
+      "pending": 1,
+      "insufficient-baseline": 0,
+      "observed_recovery_times": [
+        2.0,
+        4.133333333333334,
+        2.0,
+        4.466666666666667
+      ],
+      "observed_recovery_mean": 3.1500000000000004
+    },
+    {
+      "seed": 101,
+      "interval": 15,
+      "alignment": 0.21176284540415527,
+      "distance": 6.898623817519156,
+      "handovers": 2,
+      "recovered": 1,
+      "censored": 1,
+      "pending": 0,
+      "insufficient-baseline": 0,
+      "observed_recovery_times": [
+        7.066666666666666
+      ],
+      "observed_recovery_mean": 7.066666666666666
+    },
+    {
+      "seed": 101,
+      "interval": 30,
+      "alignment": 0.1880555172268544,
+      "distance": 4.627109639842855,
+      "handovers": 1,
+      "recovered": 1,
+      "censored": 0,
+      "pending": 0,
+      "insufficient-baseline": 0,
+      "observed_recovery_times": [
+        6.3
+      ],
+      "observed_recovery_mean": 6.3
+    },
+    {
+      "seed": 202,
+      "interval": 5,
+      "alignment": 0.37502111969023033,
+      "distance": 8.084470995135053,
+      "handovers": 8,
+      "recovered": 2,
+      "censored": 5,
+      "pending": 1,
+      "insufficient-baseline": 0,
+      "observed_recovery_times": [
+        4.033333333333333,
+        4.5
+      ],
+      "observed_recovery_mean": 4.266666666666667
+    },
+    {
+      "seed": 202,
+      "interval": 15,
+      "alignment": 0.20248327904196817,
+      "distance": 5.613316153751039,
+      "handovers": 2,
+      "recovered": 1,
+      "censored": 1,
+      "pending": 0,
+      "insufficient-baseline": 0,
+      "observed_recovery_times": [
+        6.4
+      ],
+      "observed_recovery_mean": 6.4
+    },
+    {
+      "seed": 202,
+      "interval": 30,
+      "alignment": 0.17718507948906448,
+      "distance": 5.00996826003869,
+      "handovers": 1,
+      "recovered": 1,
+      "censored": 0,
+      "pending": 0,
+      "insufficient-baseline": 0,
+      "observed_recovery_times": [
+        6.466666666666667
+      ],
+      "observed_recovery_mean": 6.466666666666667
+    },
+    {
+      "seed": 303,
+      "interval": 5,
+      "alignment": 0.3061841255113381,
+      "distance": 7.658848518493511,
+      "handovers": 8,
+      "recovered": 3,
+      "censored": 4,
+      "pending": 1,
+      "insufficient-baseline": 0,
+      "observed_recovery_times": [
+        4.666666666666667,
+        4.133333333333334,
+        4.033333333333333
+      ],
+      "observed_recovery_mean": 4.277777777777778
+    },
+    {
+      "seed": 303,
+      "interval": 15,
+      "alignment": 0.23077725144000363,
+      "distance": 6.7069174756300285,
+      "handovers": 2,
+      "recovered": 2,
+      "censored": 0,
+      "pending": 0,
+      "insufficient-baseline": 0,
+      "observed_recovery_times": [
+        7.833333333333333,
+        7.033333333333333
+      ],
+      "observed_recovery_mean": 7.433333333333334
+    },
+    {
+      "seed": 303,
+      "interval": 30,
+      "alignment": 0.20849147873565105,
+      "distance": 5.366098740376911,
+      "handovers": 1,
+      "recovered": 1,
+      "censored": 0,
+      "pending": 0,
+      "insufficient-baseline": 0,
+      "observed_recovery_times": [
+        6.033333333333333
+      ],
+      "observed_recovery_mean": 6.033333333333333
+    }
+  ],
+  "groups": [
+    {
+      "interval": 5,
+      "alignment_mean": 0.32667379292166365,
+      "alignment_sd": 0.042031771680314155,
+      "distance_mean": 8.193726842653346,
+      "distance_sd": 0.5970512930211453,
+      "handovers": 24,
+      "recovered": 9,
+      "censored": 12,
+      "pending": 3,
+      "observed_recovery_mean": 3.774074074074074
+    },
+    {
+      "interval": 15,
+      "alignment_mean": 0.21500779196204237,
+      "alignment_sd": 0.014423400332024888,
+      "distance_mean": 6.4062858156334075,
+      "distance_sd": 0.6933891359687623,
+      "handovers": 6,
+      "recovered": 4,
+      "censored": 2,
+      "pending": 0,
+      "observed_recovery_mean": 7.083333333333333
+    },
+    {
+      "interval": 30,
+      "alignment_mean": 0.1912440251505233,
+      "alignment_sd": 0.015894892120777153,
+      "distance_mean": 5.001058880086152,
+      "distance_sd": 0.3695751012519475,
+      "handovers": 3,
+      "recovered": 3,
+      "censored": 0,
+      "pending": 0,
+      "observed_recovery_mean": 6.266666666666667
+    }
+  ],
+  "source_sha256": {
+    "runs/verified-pilot/interval-5-seed-101_timeseries.csv": "4708f160f8d93d849e0227e37003f206e329cb6500cf686226030958e33c9c34",
+    "runs/verified-pilot/interval-5-seed-101_events.csv": "688e90dc2977d15ecc50ab5860dc6c9d100f318d58d73ae7f166a909af473d5b",
+    "runs/verified-pilot/interval-5-seed-101_recovery.csv": "d4c42d41da592e20fb1b8186051ba471bfc531dc25378e3d6fa76bd630cc1c00",
+    "runs/verified-pilot/interval-5-seed-101_metadata.csv": "7d1c53c50431d248616528600b42bb4f75bb5be0a5158529bff0ee5d84e3533e",
+    "runs/verified-pilot/interval-15-seed-101_timeseries.csv": "58a4f4bcb34d85424cbe797127fbbc6e210009245ce1a45879aa6ae1174550b8",
+    "runs/verified-pilot/interval-15-seed-101_events.csv": "59d5c98599bf67a2bf043282756bdf0c86811f3e58e81700b529e14966dcdbba",
+    "runs/verified-pilot/interval-15-seed-101_recovery.csv": "03d595f859885726eefacfbb894205d5663eba98810540118386a3d00942593f",
+    "runs/verified-pilot/interval-15-seed-101_metadata.csv": "8bbd503ced8422b94b1723d4948fcc2a90ff787a0aa975493e5ae7353c41ef41",
+    "runs/verified-pilot/interval-30-seed-101_timeseries.csv": "1cb3be616bfdcc7dcb2f7ac2de56f25b00e6ef54dc8e781e334617c90c1e2fb2",
+    "runs/verified-pilot/interval-30-seed-101_events.csv": "3b58b4a9251911741b30b7f32dd00608e14c7f80975fbeaf16388ef65ca9679a",
+    "runs/verified-pilot/interval-30-seed-101_recovery.csv": "343139004c795af42231afc3967b82d9d1cc20ded948aeb1f25db1fa6eecc05e",
+    "runs/verified-pilot/interval-30-seed-101_metadata.csv": "5054e02fb32026c38195ab1d292e96520d8fd8d3c62b3b896c5aaf7035f7a091",
+    "runs/verified-pilot/interval-5-seed-202_timeseries.csv": "fb03e912211b807b83b9ce6c150bbe2c73de32e95573f4e9a6860cdf097c5a79",
+    "runs/verified-pilot/interval-5-seed-202_events.csv": "a216e74a44fbf13f5676359a0d0d9c537799b02c8d228faa358828ff74896466",
+    "runs/verified-pilot/interval-5-seed-202_recovery.csv": "5337508ecb9103a123659faf697f4eb647b4bc67b03c55780319150f7d4276d2",
+    "runs/verified-pilot/interval-5-seed-202_metadata.csv": "8e778932252c926a11f4a9e16468aa7aa303da30dc96da3841a6b4980dcef79a",
+    "runs/verified-pilot/interval-15-seed-202_timeseries.csv": "b387ee5fa5c974deee6fb3101823eb2c3dc659ce7575a886850406dd4c5539f9",
+    "runs/verified-pilot/interval-15-seed-202_events.csv": "9521a1c09bf3c13eb0ecf75271a951aac7c2dc7f14dc1fdf2ba0bf06ebc6e96b",
+    "runs/verified-pilot/interval-15-seed-202_recovery.csv": "f27f844dc18ec71945f03e7c2ec164deae27257389441984fb5d8f8516dded0b",
+    "runs/verified-pilot/interval-15-seed-202_metadata.csv": "21927b99355b6846c22b748bd849f6369cbd9df13977a58ebe271251b557e27b",
+    "runs/verified-pilot/interval-30-seed-202_timeseries.csv": "679922a583fead7d2242af3f22b1fb98977dde08a0863571ecc067db52ab2890",
+    "runs/verified-pilot/interval-30-seed-202_events.csv": "c4e817c47910689934d85f54a1f72b7910650209de247745841d79bf0b81c5ee",
+    "runs/verified-pilot/interval-30-seed-202_recovery.csv": "e8d510fbf345fd2b5d5a1e75f05d32dc3f87686f54fb093a3c3db1b269c1f2cc",
+    "runs/verified-pilot/interval-30-seed-202_metadata.csv": "37a3d200f93360653e1ef146520561f52fecd1e6e022449b9d3be7883ed634e3",
+    "runs/verified-pilot/interval-5-seed-303_timeseries.csv": "eedc1984211f179ae8988685594c83247cb7215928e1bc1292212b84c4aa9321",
+    "runs/verified-pilot/interval-5-seed-303_events.csv": "38a167b410c035919508b13539e77ed58f4c4544367a1028b54f47c94db4a58d",
+    "runs/verified-pilot/interval-5-seed-303_recovery.csv": "780c6ea2d3e850fe5f76c72725f419bf7f7f4ae06d189f93048d1349ee10dd57",
+    "runs/verified-pilot/interval-5-seed-303_metadata.csv": "7c2587761b3409063d497503fc822e0a2ab2f8d9adde02a92cb414a624e02bc8",
+    "runs/verified-pilot/interval-15-seed-303_timeseries.csv": "2b7e5d50c225dcaad4dd72758a02779ec82078d04e1b986dd0b08bf4481479a3",
+    "runs/verified-pilot/interval-15-seed-303_events.csv": "ed9aad3041499ea5c4fe9c923ab406628b372241f95a5a00622225f5bd6745a2",
+    "runs/verified-pilot/interval-15-seed-303_recovery.csv": "38fe8deb35a6d88c7116c54b40a5bee2260c07c4c2e180416ecf96997a04c9a9",
+    "runs/verified-pilot/interval-15-seed-303_metadata.csv": "f3bf2de4f73f071e79ce1e1b069a15e2f4d0ff7ecdc31ea1e8ae375a00905583",
+    "runs/verified-pilot/interval-30-seed-303_timeseries.csv": "4a3e82e16e1c0eefa4f78a81729060dde76f68f47ad587c59c11625fea55c950",
+    "runs/verified-pilot/interval-30-seed-303_events.csv": "c5de8f82b1399fd380f17e6d933a50a23e8fa74d9eb6873e96aa13fbb8d867c0",
+    "runs/verified-pilot/interval-30-seed-303_recovery.csv": "6bfedd1be16ce694e706b5afb474b99ac0492c4d42b0995f8a25038ca71e9f84",
+    "runs/verified-pilot/interval-30-seed-303_metadata.csv": "eda939152d4f8d0f8a5ca2f11f6b22ef293328d56e0497836c6d4cdc8ab177fa"
+  }
+}

@@ -1,0 +1,22 @@
+PASS setup-five-leaders
+PASS handover-continuity
+PASS fixed-step-motion
+PASS exact-auto-schedule
+PASS configuration-reschedule
+PASS single-promotion
+PASS live-population-resize
+PASS presets-preserve-seed
+PASS recovery-states
+PASS full-csv-export
+PASS deterministic-seed
+PASS full-history-retention
+PASS finite-caps-bounds
+PASS separation-repels
+PASS recovery-includes-disruption
+PASS bounded-nonwrapping-world
+PASS metrics-do-not-change-trajectory
+PASS handover-after-cross-role-promotions
+PASS baseline-window-uses-time-not-row-count
+PASS flocking-control-preserves-handover-schedule
+PASS samples-retain-settings-and-original-seed
+PASS matched-seed runner: intervals=5,15,30 seed=314 handovers=6,2,1; overwrite refused

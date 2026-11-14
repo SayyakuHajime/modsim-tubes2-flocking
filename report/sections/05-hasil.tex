@@ -1,0 +1,85 @@
+% !TeX root = ../main.tex
+\section{Hasil pilot dan pembahasan}
+\subsection{Pemeriksaan kejadian dan hasil per seed}
+Seluruh run mencapai tick 1.800 atau 60 detik. Setiap time series berisi 301 sampel dengan 22 kolom. Event menunjukkan delapan handover per run pada interval 5 detik, dua pada interval 15 detik, dan satu pada interval 30 detik. Handover pertama masing-masing terjadi pada 25, 35, dan 50 detik karena warmup ditambahkan ke interval awal.
+
+Tabel~\ref{tab:runs} menampilkan rerata waktu pada jendela 20 sampai 60 detik. Kolom recovery hanya mencakup kejadian yang benar-benar mencapai status recovered. Nilainya tidak dipakai sebagai pengganti kejadian yang tersensor.
+
+\begin{table}[ht]
+\centering\small
+\caption{Hasil per run pada jendela analisis 20 sampai 60 detik.}
+\label{tab:runs}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Seed & Interval (s) & Rerata $A$ & Rerata $D$ & Pulih/kejadian & Recovery teramati (s) \\
+\midrule
+\rawinput generated/run-table.tex
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\subsection{Keselarasan dan jarak terhadap pemimpin}
+\begin{table}[ht]
+\centering
+\caption{Rerata dan simpangan baku dari tiga nilai per seed.}
+\label{tab:groups}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Interval (s) & Rerata waktu $A$ & Rerata waktu $D$ \\
+\midrule
+\rawinput generated/group-table.tex
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+Pada pilot ini, interval 5 detik menghasilkan alignment global lebih tinggi, tetapi jarak pengikut terhadap pemimpinnya juga lebih besar daripada dua kondisi lainnya. Kedua metrik tidak memberikan urutan kualitas yang sama. Pergantian yang sering mengubah assigned leader sehingga pengikut harus mengejar target baru, sedangkan alignment global hanya mengukur kesamaan arah agregat, bukan kedekatan formasi.
+
+Interval 30 detik menghasilkan jarak rata-rata paling kecil pada jendela yang diamati. Namun, kondisi ini baru mengalami satu handover per run. Sebagian besar jendela analisisnya berada sebelum handover pertama, sehingga hasil tersebut tidak dapat langsung dibaca sebagai bukti bahwa interval 30 detik selalu paling baik setelah gangguan.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.96\linewidth,height=51mm,xmin=20,xmax=60,ymin=0,ymax=1,
+xlabel={Waktu simulasi (s)},ylabel={Alignment $A$},grid=major,
+grid style={gray!25},tick label style={font=\small},label style={font=\small},
+legend style={font=\small,at={(0.5,1.02)},anchor=south,legend columns=3,draw=none}]
+\addplot[black,thick] table[x=time,y=a5,col sep=comma]{figures/pilot-curves.csv};\addlegendentry{5 detik}
+\addplot[gray,dashed,thick] table[x=time,y=a15,col sep=comma]{figures/pilot-curves.csv};\addlegendentry{15 detik}
+\addplot[black,densely dotted,thick] table[x=time,y=a30,col sep=comma]{figures/pilot-curves.csv};\addlegendentry{30 detik}
+\end{axis}
+\end{tikzpicture}
+\vspace{3mm}
+\begin{tikzpicture}
+\begin{axis}[width=0.96\linewidth,height=51mm,xmin=20,xmax=60,ymin=0,
+xlabel={Waktu simulasi (s)},ylabel={Jarak $D$},grid=major,
+grid style={gray!25},tick label style={font=\small},label style={font=\small}]
+\addplot[black,thick] table[x=time,y=d5,col sep=comma]{figures/pilot-curves.csv};
+\addplot[gray,dashed,thick] table[x=time,y=d15,col sep=comma]{figures/pilot-curves.csv};
+\addplot[black,densely dotted,thick] table[x=time,y=d30,col sep=comma]{figures/pilot-curves.csv};
+\end{axis}
+\end{tikzpicture}
+\caption{Rerata metrik pada setiap waktu dari tiga seed per kondisi. Grafik menggambarkan keluaran model, bukan data pengukuran dari video. Angka dalam Tabel~\ref{tab:groups} adalah rerata waktu per seed, bukan hanya nilai pada ujung grafik.}
+\label{fig:curves}
+\end{figure}
+\FloatBarrier
+
+\subsection{Pemulihan dan kejadian tersensor}
+\begin{table}[ht]
+\centering\small
+\caption{Status recovery seluruh kejadian pada tiga seed. Rerata recovery hanya untuk kejadian pulih yang teramati.}
+\label{tab:recovery}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Interval (s) & Kejadian & Pulih & Censored & Pending akhir & Rerata teramati (s) \\
+\midrule
+\rawinput generated/recovery-table.tex
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+Pada interval 5 detik, banyak kejadian mencapai switch berikutnya sebelum memenuhi syarat pemulihan. Tiga status pending pada kondisi tersebut berasal dari handover tepat pada akhir run, sehingga tidak tersedia waktu observasi sesudahnya. Kondisi ini menjelaskan mengapa recovery teramati yang lebih singkat tidak boleh langsung ditafsirkan sebagai pemulihan keseluruhan yang lebih cepat: hanya kejadian yang sempat pulih yang masuk rerata.
+
+Jumlah kejadian per kondisi dan panjang waktu observasi setelah setiap kejadian tidak sama. Selain itu, baseline tiga detik dapat diambil ketika sistem masih berada dalam transient dari gangguan sebelumnya. Karena hanya terdapat tiga seed dan durasi run singkat, hasil disajikan secara deskriptif tanpa uji signifikansi atau penetapan interval optimal. Untuk perbandingan yang lebih kuat, desain berikutnya perlu menyamakan horizon pengamatan pascahandover dan menetapkan penanganan data tersensor sejak awal.

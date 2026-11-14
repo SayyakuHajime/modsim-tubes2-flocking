@@ -1,0 +1,24 @@
+# Python and Java build artifacts
+__pycache__/
+*.py[cod]
+*.class
+
+# Native NetLogo autosaves
+.*.tmp.nlogo
+
+# Reproducible LaTeX build products, not the delivery PDF
+/report/build/
+/report/build-console.log
+
+# Local environment and editor files
+.env
+.env.*
+!.env.example
+.DS_Store
+*~
+
+# Superseded local verification outputs; retain only final evidence
+/evidence/acceptance-tests.log
+/evidence/final-gui/
+/evidence/native-gui/
+/evidence/source-manifest.json

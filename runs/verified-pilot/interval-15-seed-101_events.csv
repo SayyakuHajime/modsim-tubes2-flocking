@@ -1,0 +1,12 @@
+tick,sim_time_s,event_type,role_id,before_leader_id,after_leader_id,details
+0,0,run-start,-1,-1,-1,seed=101
+1050,35,auto-handover,0,0,11,recovery=pending
+1050,35,auto-handover,1,1,27,recovery=pending
+1050,35,auto-handover,2,2,14,recovery=pending
+1050,35,auto-handover,3,3,22,recovery=pending
+1050,35,auto-handover,4,4,21,recovery=pending
+1500,50,auto-handover,0,11,24,recovery=pending
+1500,50,auto-handover,1,27,0,recovery=pending
+1500,50,auto-handover,2,14,9,recovery=pending
+1500,50,auto-handover,3,22,1,recovery=pending
+1500,50,auto-handover,4,21,20,recovery=pending

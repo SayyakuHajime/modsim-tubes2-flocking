@@ -1,0 +1,16 @@
+% !TeX root = ../main.tex
+\section{Kesimpulan}
+Implementasi native NetLogo telah menyediakan simulasi kawanan dengan tepat lima peran pemimpin, interaksi lokal, pergantian identitas pemimpin, kontrol parameter, serta keluaran yang dapat direproduksi. Verifikasi fungsi mendukung kesesuaian program terhadap aturan model dan ketepatan jadwal handover berbasis tick.
+
+Pilot menunjukkan bahwa frekuensi pergantian pemimpin memengaruhi beberapa ukuran dengan cara berbeda. Interval 5 detik memberikan alignment global lebih tinggi pada data ini, tetapi juga jarak pemimpin lebih besar dan lebih banyak kejadian yang belum pulih sebelum pergantian berikutnya. Temuan ini mendukung penggunaan beberapa metrik sekaligus. Pilot belum cukup untuk menetapkan interval terbaik atau menyimpulkan perilaku kawanan nyata.
+
+\section{Petunjuk reproduksi}
+Buka \kode{FlockLab.nlogo} menggunakan NetLogo 6.4.0. Untuk mengulang pilot dari direktori proyek, jalankan:
+\begin{verbatim}
+python3 experiments/run_experiments.py \
+  --seeds 101,202,303 --duration-seconds 60 \
+  --population 30 --output runs/pilot-baru
+\end{verbatim}
+Gunakan direktori output baru agar tidak menimpa hasil yang sudah ada. Data sumber laporan berada di \kode{runs/verified-pilot/}. Perhitungan tabel dan kurva dapat diulang dengan \kode{python3 report/analyze\_pilot.py}. Dari folder \kode{report}, PDF dapat dibangun dengan \kode{latexmk -pdf -outdir=build main.tex}. Analisis memakai Python standard library; pembukaan model NetLogo tidak bergantung pada Python.
+
+Repositori private tersedia pada \href{https://github.com/SayyakuHajime/modsim-tubes2-flocking}{SayyakuHajime/modsim-tubes2-flocking}. Akses repositori memerlukan izin akun, sedangkan model dapat dijalankan secara lokal tanpa layanan daring.

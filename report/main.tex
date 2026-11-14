@@ -1,0 +1,67 @@
+% !TeX program = pdflatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{babel}
+\babelprovide[import,main]{indonesian}
+\usepackage{lmodern}
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em}
+\makeatletter
+\let\rawinput\@@input
+\makeatother
+\usepackage[a4paper,margin=25mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{pgfplots}
+\usepackage{needspace}
+\usepackage{placeins}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\pgfplotsset{compat=1.18}
+\hypersetup{pdftitle={Implementasi Simulasi Kawanan Burung dengan Lima Pemimpin Menggunakan NetLogo},pdfauthor={M Hazim R Prajoda}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\baselinestretch}{1.08}
+\renewcommand{\arraystretch}{1.18}
+\captionsetup{font=small,labelfont=bf,skip=7pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Pemodelan dan Simulasi}
+\fancyhead[R]{\small Tugas Besar 2}
+\fancyfoot[C]{\thepage}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\kode}[1]{\texttt{#1}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+{\large LAPORAN TUGAS BESAR 2\par}
+\vspace{10mm}
+{\Large\bfseries Implementasi Simulasi Kawanan Burung\\[3mm]
+dengan Lima Pemimpin Menggunakan NetLogo\par}
+\vspace{6mm}
+{\large Pemodelan dan Simulasi\par}
+\vspace{25mm}
+{\large M Hazim R Prajoda\par}
+\vspace{3mm}
+{\large 13523009\par}
+\vfill
+{\large Program Studi Informatika\par}
+{\large Sekolah Teknik Elektro dan Informatika\par}
+{\large Institut Teknologi Bandung\par}
+\vspace{8mm}
+{\large 2026\par}
+\end{titlepage}
+\setcounter{page}{1}
+\hypersetup{pageanchor=true}
+\input{sections/01-pendahuluan}
+\input{sections/02-model}
+\input{sections/03-implementasi}
+\input{sections/04-eksperimen}
+\input{sections/05-hasil}
+\input{sections/06-penutup}
+\input{references}
+\end{document}

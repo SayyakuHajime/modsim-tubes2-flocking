@@ -1,0 +1,2 @@
+tick,sim_time_s,event_type,role_id,before_leader_id,after_leader_id,details
+0,0,run-start,-1,-1,-1,seed=2025

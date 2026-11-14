@@ -1,0 +1,40 @@
+# TDD evidence
+
+1. RED — `python3 tests/run_tests.py --test setup-five-leaders` before creating `FlockLab.nlogo` exited 1 in NetLogo 6.4.0 with `FileNotFoundException: Model file was not found at .../TUBES2/FlockLab.nlogo`. This is the expected missing-model failure for the five-leader setup invariant.
+
+2. GREEN — after adding the minimal native model and five-leader setup, `python3 tests/run_tests.py --test setup-five-leaders` passed in the real NetLogo 6.4.0 headless workspace (`PASS setup-five-leaders`).
+
+3. RED→GREEN — added `handover-continuity`, which failed before implementation with native compiler error `Nothing named MANUAL-HANDOVER has been defined`; implemented role-preserving manual leader rotation and re-ran `python3 tests/run_tests.py --test handover-continuity` (`PASS handover-continuity`).
+
+4. RED→GREEN — `fixed-step-motion` first failed because the zero-velocity prototype produced no motion; implemented old-state flock integration with fixed 1/30-second update and re-ran it (`PASS fixed-step-motion`).
+
+5. RED→GREEN — `exact-auto-schedule` first failed at the 5-second handover boundary; implemented integer-tick interval/warmup scheduling, event timing and re-ran 5/15/30-second cases (`PASS exact-auto-schedule`).
+
+6. RED→GREEN — `single-promotion` first failed because `PROMOTE-BIRD` was undefined; implemented single-role promotion and re-ran it (`PASS single-promotion`).
+
+7. RED→GREEN — `live-population-resize` first failed because the population slider value did not change the agent count; implemented follower-only resize and role balancing, then re-ran it (`PASS live-population-resize`).
+
+8. RED→GREEN — `presets-preserve-seed` failed on missing `APPLY-CLOSE`; added Balanced/Close/Loose parameter presets that leave seed untouched and re-ran the reproducibility/trajectory check (`PASS presets-preserve-seed`).
+
+9. RED→GREEN — `recovery-states` first failed because `recovery-status` was not defined; added 3-second pre-switch baseline, 2-second stability window and insufficient/pending/censored/recovered states. Fixed list replacement argument order after real-runtime readback exposed malformed history; re-ran all recovery states (`PASS recovery-states`).
+
+10. RED→GREEN — `full-csv-export` first failed because the export prefix control did not exist; added native CSV extension exports for complete numeric history, events, recovery records and metadata with a no-overwrite check, then read all files back in the test (`PASS full-csv-export`).
+
+11. RED→GREEN — `tests/test_experiment_runner.py` first failed because the matched-seed runner file was absent; implemented the runtime-backed 5/15/30-second runner and smoke-tested seed 314 at 50 seconds (`PASS ... handovers=6,2,1`).
+
+12. Acceptance regression checks — extended native-runtime coverage for velocity continuity, deterministic per-bird final trajectories, exact manual/configuration rescheduling, finite/bounded motion and speed caps, and >10-minute full-history CSV readback. Final `python3 tests/run_tests.py --test all` passed all 13 NetLogo checks plus the matched-seed/export no-overwrite smoke test on NetLogo 6.4.0.
+
+## Independent parent review (later source revision)
+
+The earlier green suite did not prove these semantics. Each following test was added, executed RED against the then-current production model, fixed, and rerun GREEN on NetLogo 6.4.0:
+
+- `separation-repels`: left bird moved toward its right neighbor; corrected repulsion sign.
+- `recovery-includes-disruption`: delayed fixture returned 2s instead of 4s; elapsed time now starts at handover.
+- `bounded-nonwrapping-world`: opposite-edge distance was toroidal; native View wrapping flags set false on both axes.
+- `metrics-do-not-change-trajectory`: reading metrics changed trajectories by consuming RNG; pure ordered reporters now leave simulation RNG unchanged.
+- `handover-after-cross-role-promotions`: drained-role follower pool yielded NOBODY; choose all replacements from the global pre-switch follower pool.
+- `baseline-window-uses-time-not-row-count`: event-added samples hid a valid baseline; use tick window and exclude switch tick.
+- `flocking-control-preserves-handover-schedule`: alignment slider silently postponed handover; only timing controls rearm the auto scheduler.
+- `samples-retain-settings-and-original-seed`: five-value samples lacked provenance; append original run seed, leader IDs, count and all live settings (22 columns).
+
+Native GUI regression first failed on missing STEP. Added STEP and verified actual ButtonWidget shortcut activation, not source-string parsing. The GUI harness initially bypassed the forever-toggle state using `.action()`; switching to the production `.keyTriggered()` path corrected the harness. No simulated OS keystrokes or cursor movement were needed.

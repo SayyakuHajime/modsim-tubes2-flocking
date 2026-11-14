@@ -1,0 +1,117 @@
+{
+  "runs": 9,
+  "seeds": [
+    101,
+    202,
+    303
+  ],
+  "conditions": [
+    5,
+    15,
+    30
+  ],
+  "csv_files": 37,
+  "recovery_status_counts": {
+    "censored": 14,
+    "recovered": 16,
+    "pending": 3
+  },
+  "checks": [
+    {
+      "seed": 101,
+      "interval": 5,
+      "samples": 301,
+      "handover_ticks": [
+        750,
+        900,
+        1050,
+        1200,
+        1350,
+        1500,
+        1650,
+        1800
+      ]
+    },
+    {
+      "seed": 101,
+      "interval": 15,
+      "samples": 301,
+      "handover_ticks": [
+        1050,
+        1500
+      ]
+    },
+    {
+      "seed": 101,
+      "interval": 30,
+      "samples": 301,
+      "handover_ticks": [
+        1500
+      ]
+    },
+    {
+      "seed": 202,
+      "interval": 5,
+      "samples": 301,
+      "handover_ticks": [
+        750,
+        900,
+        1050,
+        1200,
+        1350,
+        1500,
+        1650,
+        1800
+      ]
+    },
+    {
+      "seed": 202,
+      "interval": 15,
+      "samples": 301,
+      "handover_ticks": [
+        1050,
+        1500
+      ]
+    },
+    {
+      "seed": 202,
+      "interval": 30,
+      "samples": 301,
+      "handover_ticks": [
+        1500
+      ]
+    },
+    {
+      "seed": 303,
+      "interval": 5,
+      "samples": 301,
+      "handover_ticks": [
+        750,
+        900,
+        1050,
+        1200,
+        1350,
+        1500,
+        1650,
+        1800
+      ]
+    },
+    {
+      "seed": 303,
+      "interval": 15,
+      "samples": 301,
+      "handover_ticks": [
+        1050,
+        1500
+      ]
+    },
+    {
+      "seed": 303,
+      "interval": 30,
+      "samples": 301,
+      "handover_ticks": [
+        1500
+      ]
+    }
+  ]
+}

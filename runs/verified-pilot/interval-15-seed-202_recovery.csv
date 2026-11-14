@@ -1,0 +1,3 @@
+switch_id,start_tick,event_type,baseline_alignment,baseline_mean_distance,status,stable_start_tick,recovery_time_s
+1,1050,auto,0.11947890662518061,3.8448174279803102,censored,1498,-1
+2,1500,auto,0.13848778532122621,4.505777132832843,recovered,1632,6.4

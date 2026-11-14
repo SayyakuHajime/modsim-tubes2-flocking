@@ -1,0 +1,54 @@
+% !TeX root = ../main.tex
+\section{Rancangan pilot dan pengukuran}
+\subsection{Kondisi uji}
+Pilot membandingkan interval handover 5, 15, dan 30 detik. Setiap kondisi dijalankan dengan seed 101, 202, dan 303, sehingga terdapat sembilan run. Durasi setiap run adalah 60 detik, dengan warmup 20 detik. Seluruh parameter selain interval dipertahankan seperti pada Tabel~\ref{tab:parameters}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Konfigurasi pilot yang dibaca dari runner dan CSV.}
+\label{tab:parameters}
+\begin{tabularx}{\linewidth}{@{}YlYl@{}}
+\toprule
+Parameter & Nilai & Parameter & Nilai \\
+\midrule
+Populasi & 30 & Jumlah pemimpin & 5 \\
+Timestep & $1/30$ s & Sampling & 0,2 s \\
+Batas speed & 3,5 & Batas percepatan & 4 \\
+Bobot separation & 1,8 & Bobot alignment & 1,0 \\
+Bobot cohesion & 0,8 & Bobot pemimpin & 1,4 \\
+Radius persepsi & 9 & Radius formasi & 6 \\
+Amplitudo noise & 0,08 & Warmup & 20 s \\
+Durasi run & 60 s & Interval handover & 5/15/30 s \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+Seed yang sama digunakan kembali pada ketiga kondisi. Data dari awal sampai akhir warmup untuk seed yang sama diperiksa dan cocok. Setelah handover, urutan pengambilan bilangan acak dapat berbeda karena pemilihan pemimpin juga menggunakan RNG. Dengan demikian, pencocokan seed menjamin kondisi awal yang sama pada pilot ini, bukan noise pascahandover yang identik di seluruh kondisi.
+
+Warmup digunakan sebagai pemisah periode awal dari jendela ringkasan, bukan sebagai bukti bahwa keadaan tunak sudah tercapai. Ringkasan metrik dihitung pada $t\in[20,60]$ detik. Dari sampel yang tersedia, rerata waktu dihitung menggunakan integrasi trapesium dibagi panjang jendela. Nilai per seed kemudian diringkas sebagai rerata dan simpangan baku antarseed.
+
+\subsection{Definisi metrik}
+Keselarasan global dihitung sebagai
+\begin{equation}
+A(t)=\frac{\left\|\sum_{i=1}^N\mathbf{v}_i(t)\right\|}
+{\sum_{i=1}^N\|\mathbf{v}_i(t)\|}.
+\end{equation}
+Jika jumlah speed nol, nilainya ditetapkan nol. Metrik berada pada rentang 0 sampai 1 dan merupakan alignment berbobot speed. Arah beberapa subkelompok dapat saling meniadakan pada agregat ini; nilai rendah tidak selalu berarti setiap subkelompok tidak teratur.
+
+Jarak terhadap pemimpin dihitung hanya untuk pengikut:
+\begin{equation}
+D(t)=\frac{1}{N-5}\sum_{i\,\text{pengikut}}
+\|\mathbf{x}_i(t)-\mathbf{x}_{\ell(g_i)}(t)\|.
+\end{equation}
+Metrik ini mengukur kedekatan terhadap assigned leader, bukan semua aspek kepadatan atau keberhasilan menghindari tabrakan.
+
+Recovery memakai definisi operasional tambahan. Untuk handover pada waktu $s$, baseline $\bar{A}_{\mathrm{pre}}$ dan $\bar{D}_{\mathrm{pre}}$ adalah rerata sampel pada tiga detik sebelum $s$, tanpa tick handover. Keadaan memenuhi syarat stabil jika
+\begin{equation}
+A(t)\ge\bar{A}_{\mathrm{pre}}-0{,}05
+\quad\text{dan}\quad
+D(t)\le1{,}10\bar{D}_{\mathrm{pre}}.
+\end{equation}
+Syarat tersebut harus berlaku pada seluruh tick dalam jendela dua detik. Recovery time adalah selang sejak handover sampai jendela tersebut lengkap, termasuk waktu gangguan sebelumnya.
+
+Jika baseline belum cukup, statusnya \kode{insufficient-baseline}. Jika switch berikutnya terjadi sebelum pulih, kejadian sebelumnya diberi status \kode{censored}. Kejadian yang belum pulih ketika run berakhir tetap \kode{pending} dan diperlakukan sebagai right-censored. Nilai yang belum teramati tidak diganti dengan nol.

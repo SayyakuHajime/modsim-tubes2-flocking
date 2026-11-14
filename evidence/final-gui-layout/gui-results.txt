@@ -1,0 +1,1 @@
+PASS native SETUP, STEP, GO/pause, five-role handover, selected promotion, presets, CSV export, render at 20s

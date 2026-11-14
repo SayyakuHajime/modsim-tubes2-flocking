@@ -1,0 +1,58 @@
+% !TeX root = ../main.tex
+\section{Perancangan model}
+\subsection{Agen, keadaan, dan lingkungan}
+Setiap burung direpresentasikan oleh satu \textit{turtle}. Dalam NetLogo, turtle merupakan agen bergerak, sedangkan observer mengatur jalannya prosedur model \cite{netlogo640}. Keadaan burung mencakup posisi $\mathbf{x}_i=(x_i,y_i)$, velocity $\mathbf{v}_i=(v_{xi},v_{yi})$, identitas \kode{who}, peran kelompok $g_i\in\{0,1,2,3,4\}$, dan status pemimpin.
+
+Dunia menggunakan batas koordinat $x\in[-60,60]$ dan $y\in[-38,38]$. Wrapping dimatikan, sehingga agen di sisi kiri dan kanan tidak dianggap berdekatan melalui tepi dunia. Dorongan tepi mengarah kembali ke arena; setelah integrasi, posisi dibatasi agar tetap di dalam domain. Jarak dan waktu selain detik simulasi menggunakan satuan abstrak.
+
+Saat setup, lima burung menjadi pemimpin L1 sampai L5. Pengikut dibagi bergiliran ke lima peran dan ditempatkan secara acak. Kecepatan awal dan gaya variasi gerak menggunakan generator acak dengan seed eksplisit. Penugasan kelompok tetap selama gerak biasa dan dapat berubah ketika burung dipromosikan.
+
+\subsection{Aturan interaksi}
+Untuk burung $i$ pada tick $k$, himpunan tetangga lokal didefinisikan sebagai
+\begin{equation}
+\mathcal{N}_i^k=\{j\ne i:\|\mathbf{x}_j^k-\mathbf{x}_i^k\|\le r_p\},
+\end{equation}
+dengan $r_p$ sebagai radius persepsi. Jika $m_i=|\mathcal{N}_i^k|>0$, tiga komponen interaksi adalah
+\begin{align}
+\mathbf{S}_i^k &=-\frac{1}{m_i}\sum_{j\in\mathcal{N}_i^k}
+\frac{\mathbf{x}_j^k-\mathbf{x}_i^k}{\|\mathbf{x}_j^k-\mathbf{x}_i^k\|^2+0{,}1},\\
+\mathbf{A}_i^k &=\frac{1}{m_i}\sum_{j\in\mathcal{N}_i^k}\mathbf{v}_j^k-\mathbf{v}_i^k,\\
+\mathbf{C}_i^k &=\frac{1}{m_i}\sum_{j\in\mathcal{N}_i^k}\mathbf{x}_j^k-\mathbf{x}_i^k.
+\end{align}
+Jika tidak ada tetangga, ketiga komponen bernilai nol. Separation memberikan dorongan menjauh, alignment menyesuaikan velocity terhadap tetangga, dan cohesion mengarahkan burung ke pusat lokal. Bentuk ini merupakan pilihan implementasi; rincian numeriknya tidak identik dengan model pustaka NetLogo.
+
+Komponen pengarah ditulis sebagai $\mathbf{L}_i^k=\mathbf{q}_i^k-\mathbf{x}_i^k$. Untuk pengikut, target adalah posisi pemimpin perannya ditambah offset tetap:
+\begin{equation}
+\mathbf{q}_i^k=\mathbf{x}_{\ell(g_i)}^k+
+0{,}55r_f\begin{bmatrix}\sin\theta_i\\\cos\theta_i\end{bmatrix},
+\qquad \theta_i=(137{,}5\,\mathrm{who}_i)\bmod 360.
+\end{equation}
+Parameter $r_f$ mengatur radius formasi. Akses terhadap pemimpin bersifat global, walaupun pemimpin berada di luar radius tetangga lokal. Jadi model ini bukan sistem yang seluruh informasinya terbatas pada persepsi lokal.
+
+Pemimpin mengikuti lima slot di sekitar pusat virtual bergerak. Untuk peran $g$, target yang dipakai kode adalah
+\begin{equation}
+\mathbf{q}_g^k=\begin{bmatrix}
+20\sin\phi_g^k+18\sin(k/12)\\
+12\cos\phi_g^k+12\cos(k/15)
+\end{bmatrix},\qquad \phi_g^k=72g+0{,}4k.
+\end{equation}
+Seluruh fungsi trigonometri tersebut memakai derajat sebagaimana dalam kode NetLogo. Lintasan pusat virtual membantu mengarahkan kawanan, tetapi merupakan asumsi implementasi, bukan mekanisme biologis yang disimpulkan dari video.
+
+\subsection{Integrasi gerak}
+Percepatan merupakan gabungan aturan lokal, tarikan target, variasi acak $\boldsymbol{\eta}_i^k$, dan gaya batas $\mathbf{B}_i^k$:
+\begin{equation}
+\mathbf{a}_i^k=\operatorname{cap}_{a_{\max}}\left(
+w_s\mathbf{S}_i^k+w_a\mathbf{A}_i^k+w_c\mathbf{C}_i^k+
+w_\ell\mathbf{L}_i^k+\boldsymbol{\eta}_i^k+\mathbf{B}_i^k\right).
+\end{equation}
+Operator cap mempertahankan arah vektor dan membatasi panjangnya. Setiap komponen variasi acak diambil seragam pada $[-\eta,\eta)$. Keadaan diperbarui dengan Euler semi-implisit:
+\begin{align}
+\mathbf{v}_i^{k+1}&=\operatorname{cap}_{v_{\max}}\left(\mathbf{v}_i^k+\mathbf{a}_i^k\Delta t\right),\\
+\mathbf{x}_i^{k+1}&=\operatorname{clamp}_{\Omega}\left(\mathbf{x}_i^k+\mathbf{v}_i^{k+1}\Delta t\right),\qquad \Delta t=1/30\ \mathrm{s}.
+\end{align}
+Perhitungan dilakukan dua fase. Seluruh next-velocity dihitung terlebih dahulu dari keadaan lama; setelah itu, velocity dan posisi baru diterapkan. Pemisahan ini mencegah burung yang diperbarui lebih awal menjadi sumber posisi baru bagi burung lain pada tick yang sama.
+
+\subsection{Pergantian pemimpin}
+Switch-all memilih lima pengikut berbeda dari kumpulan pengikut sebelum pergantian. Semua pemimpin lama dikecualikan. Burung terpilih menerima peran L1 sampai L5, sedangkan pemimpin lama menjadi pengikut dari peran lamanya. Promosi tunggal hanya mengganti satu peran. Kedua operasi tidak mengubah posisi maupun velocity pada saat pergantian.
+
+Jadwal otomatis menggunakan tick integer. Jika warmup adalah $W$ dan interval adalah $I$, target handover pertama adalah $\operatorname{round}(30W)+\operatorname{round}(30I)$, lalu bertambah sebanyak $\operatorname{round}(30I)$ setiap kejadian. Pergantian manual memulai interval berikutnya dari waktu pergantian. Perubahan bobot flocking tidak menunda jadwal ini.
