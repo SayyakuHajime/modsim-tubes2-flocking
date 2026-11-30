@@ -1,0 +1,4 @@
+seed,preset,interval_seconds,population,duration_seconds,ticks,handover_count,global_alignment,within_group_alignment,mean_assigned_leader_distance,average_speed,recovery_status,recovery_time_seconds
+101,close,15,140,180,5400,10,0.8121532697191245,0.9952264516051658,3.793612175687632,3.485311987390913,recovered,6.4
+202,close,15,140,180,5400,10,0.9163552824360057,0.9979384538718026,4.307819503252034,3.5,pending,-1.0
+303,close,15,140,180,5400,10,0.4539277647653357,0.997136933635651,3.911404039505327,3.490247302271516,recovered,9.1

@@ -210,10 +210,10 @@ public final class NetLogoTests {
       check(Files.exists(timeseries) && Files.exists(events) && Files.exists(recovery) && Files.exists(metadata),
           "export must create full history, events, recovery and run metadata files");
       List<String> rows = Files.readAllLines(timeseries);
-      check(rows.size() >= 4 && rows.get(0).contains("global_alignment"),
+      check(rows.size() >= 4 && rows.get(0).contains("global_alignment") && rows.get(0).contains("within_group_alignment"),
           "timeseries CSV must include header and sampled metrics");
       String[] finalSample = rows.get(rows.size() - 1).split(",", -1);
-      check(finalSample.length == 22 && finalSample[0].equals("12")
+      check(finalSample.length == 23 && finalSample[0].equals("12")
           && Math.abs(Double.parseDouble(finalSample[1]) - 0.4) < 1e-9,
           "timeseries readback must preserve the latest tick and time");
       List<String> eventRows = Files.readAllLines(events);

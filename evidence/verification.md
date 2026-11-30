@@ -88,5 +88,5 @@ Readback mencatat 14 kejadian `censored`, 16 `recovered`, dan 3 `pending`. Pendi
 - Kesesuaian dengan video bersifat **kualitatif**. Pemimpin mengikuti slot di sekitar pusat virtual; ini asumsi implementasi yang dijelaskan, bukan fakta biologis dari video.
 - Normalisasi alignment, noise dan timestep berbeda dari prototipe JavaScript; jangan mencampur hasil kedua implementasi sebagai satu studi numerik.
 - Versi NetLogo lain, validasi biologi, kalibrasi dari video dan studi statistik penuh belum diklaim.
-- Pada tahap verifikasi implementasi ini belum ada commit/push. Pengiriman lanjutan kemudian disetujui hanya untuk repositori private `SayyakuHajime/modsim-tubes2-flocking` dengan lingkup pada CONTRACT.md. Runtime dan video tidak didistribusikan; TUBES1, transkrip serta situs lama tetap tidak diedit.
+- Pada tahap verifikasi implementasi ini belum ada commit/push. Pengiriman lanjutan kemudian disetujui hanya untuk repositori public `SayyakuHajime/modsim-tubes2-flocking` dengan lingkup model, panduan, laporan, tes, serta data eksperimen. Runtime dan video tidak didistribusikan; TUBES1, transkrip serta situs lama tetap tidak diedit.
 - Autosave lokal `.FlockLab.tmp.nlogo` berbeda dari model final; dibiarkan utuh dan **tidak dibundel**. Artefak kanonis adalah `FlockLab.nlogo`.

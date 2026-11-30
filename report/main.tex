@@ -15,18 +15,30 @@
 \usepackage{booktabs,tabularx,array}
 \usepackage{graphicx}
 \usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
 \usepackage{pgfplots}
 \usepackage{needspace}
 \usepackage{placeins}
 \usepackage{fancyhdr}
 \usepackage[hidelinks]{hyperref}
 \pgfplotsset{compat=1.18}
-\hypersetup{pdftitle={Implementasi Simulasi Kawanan Burung dengan Lima Pemimpin Menggunakan NetLogo},pdfauthor={M Hazim R Prajoda}}
+
+% Palet warna terkontrol untuk grafik (tetap terbaca saat cetak monokrom)
+\definecolor{itbblue}{HTML}{1B4965}
+\definecolor{terracotta}{HTML}{C85A17}
+\definecolor{slate}{HTML}{4A5568}
+\definecolor{softgrid}{HTML}{D8DEE9}
+
+\hypersetup{
+  pdftitle={Implementasi dan Analisis Simulasi Kawanan Burung dengan Lima Pemimpin Menggunakan NetLogo},
+  pdfauthor={M Hazim R Prajoda; Fajar Kurniawan}
+}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \renewcommand{\baselinestretch}{1.08}
 \renewcommand{\arraystretch}{1.18}
-\captionsetup{font=small,labelfont=bf,skip=7pt}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small Pemodelan dan Simulasi}
@@ -34,29 +46,43 @@
 \fancyfoot[C]{\thepage}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\kode}[1]{\texttt{#1}}
+
 \begin{document}
 \hypersetup{pageanchor=false}
 \begin{titlepage}
 \centering
+\vspace*{8mm}
 {\large LAPORAN TUGAS BESAR 2\par}
-\vspace{10mm}
-{\Large\bfseries Implementasi Simulasi Kawanan Burung\\[3mm]
+\vspace{8mm}
+{\Large\bfseries Implementasi dan Analisis Simulasi Kawanan Burung\\[3mm]
 dengan Lima Pemimpin Menggunakan NetLogo\par}
-\vspace{6mm}
-{\large Pemodelan dan Simulasi\par}
-\vspace{25mm}
+\vspace{5mm}
+{\large IF4021 Pemodelan dan Simulasi\par}
+\vspace{16mm}
+\includegraphics[width=34mm]{figures/logo-itb.png}\par
+\vspace{16mm}
 {\large M Hazim R Prajoda\par}
-\vspace{3mm}
+\vspace{2mm}
 {\large 13523009\par}
+\vspace{4mm}
+{\large Fajar Kurniawan\par}
+\vspace{2mm}
+{\large 13523027\par}
 \vfill
-{\large Program Studi Informatika\par}
+{\large Program Studi Teknik Informatika\par}
 {\large Sekolah Teknik Elektro dan Informatika\par}
 {\large Institut Teknologi Bandung\par}
-\vspace{8mm}
+\vspace{6mm}
 {\large 2026\par}
 \end{titlepage}
+
 \setcounter{page}{1}
 \hypersetup{pageanchor=true}
+
+\begin{abstract}
+Gerak kolektif kawanan burung merupakan contoh sistem kompleks yang pola makroskopiknya lahir dari interaksi lokal antarindividu. Laporan ini menyajikan perancangan, implementasi, verifikasi, dan eksperimen simulasi kawanan burung berbasis agen pada NetLogo 6.4.0 (\kode{FlockLab.nlogo}) dengan tepat lima peran pemimpin (L1--L5). Model memadukan aturan lokal \textit{separation} ternormalisasi, \textit{alignment}, dan \textit{cohesion} dengan tarikan pemimpin tersaturasi serta mekanisme pergantian pemimpin berkala. Verifikasi otomatis dan pengujian antarmuka grafis memastikan konsistensi lima pemimpin, kontinuitas kinematika saat pergantian peran, dan reproduksibilitas penuh. Eksperimen utama pada 140 burung selama 180 detik dengan tiga \textit{seed} membandingkan interval pergantian pemimpin 5, 15, dan 30 detik, dilengkapi analisis sensitivitas \textit{preset} interaksi (\textit{Close}, \textit{Balanced}, dan \textit{Loose}). Hasil menunjukkan bahwa pergantian cepat (5 detik) meningkatkan keselarasan global ($0{,}845$) melalui konvergensi transien berulang, tetapi menurunkan keselarasan dalam kelompok ($0{,}966$) dan meningkatkan kejadian tersensor (38 dari 96). Sebaliknya, \textit{preset Loose} dengan radius persepsi lebar menghasilkan keselarasan global tertinggi ($0{,}972$) dan pemulihan tercepat ($2{,}90$ detik).
+\end{abstract}
+
 \input{sections/01-pendahuluan}
 \input{sections/02-model}
 \input{sections/03-implementasi}

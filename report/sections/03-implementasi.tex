@@ -1,41 +1,53 @@
 % !TeX root = ../main.tex
 \section{Implementasi dan verifikasi}
-\subsection{Antarmuka dan alur program}
-Model disimpan dalam satu file native NetLogo yang memuat kode, antarmuka, dan tab Info. Pengguna dapat menekan SETUP untuk memulai run baru, GO untuk menjalankan atau menghentikan simulasi, serta STEP untuk memajukan satu tick saat simulasi berhenti. Kontrol mengatur populasi, batas gerak, bobot aturan, radius, noise, seed, dan jadwal handover. Pemimpin dibedakan melalui label L1 sampai L5, warna peran, dan ukuran lebih besar.
+\subsection{Antarmuka dan alur eksekusi}
+Seluruh kode prosedur, antarmuka pengguna, dan dokumentasi tab \textit{Info} disatukan dalam berkas native \kode{FlockLab.nlogo}. Antarmuka menyediakan tombol \kode{SETUP}, \kode{GO}, dan \kode{STEP}, kendali parameter populasi, batas kinematika, bobot interaksi, radius, \textit{noise}, \textit{seed}, tiga tombol \textit{preset} (\textit{Balanced}, \textit{Close}, \textit{Loose}), serta kendali pergantian pemimpin dan ekspor CSV. Pemimpin dibedakan secara visual melalui label L1--L5, ukuran lebih besar, dan warna peran yang sesuai dengan pengikutnya. Panel pemantau menampilkan waktu simulasi, keselarasan global, keselarasan dalam kelompok, jarak rata-rata ke pemimpin, laju rata-rata, jumlah pergantian, serta dua grafik waktu nyata.
 
-\begin{figure}[h]
+\begin{figure}[ht]
 \centering
-\includegraphics[width=0.88\linewidth]{figures/swarm.png}
-\caption{Keluaran model native pada 20 detik simulasi dengan konfigurasi antarmuka 140 burung. Pilot kuantitatif menggunakan 30 burung, sehingga gambar ini merupakan ilustrasi implementasi, bukan snapshot run pilot.}
-\label{fig:world}
+\begin{subfigure}[b]{0.32\linewidth}
+  \includegraphics[width=\linewidth]{figures/phase-1-init.png}
+  \caption{Fase awal ($t=2$ s)}
+  \label{fig:phase1}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\linewidth}
+  \includegraphics[width=\linewidth]{figures/phase-2-steady.png}
+  \caption{Fase terkoordinasi ($t=20$ s)}
+  \label{fig:phase2}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.32\linewidth}
+  \includegraphics[width=\linewidth]{figures/phase-3-handover.png}
+  \caption{Pascapergantian ($t=36$ s)}
+  \label{fig:phase3}
+\end{subfigure}
+\caption{Perkembangan spasial simulasi 140 burung pada \textit{preset Balanced} (\textit{seed} 101, interval pergantian 15 detik): (a) penyebaran awal dari posisi acak, (b) pembentukan lima subarus terkoordinasi menjelang akhir pemanasan, dan (c) pengelompokan ulang satu detik setelah pergantian pemimpin pertama pada $t=35$ s.}
+\label{fig:phases}
 \end{figure}
 \FloatBarrier
 
-Prosedur \kode{go} menerapkan perubahan populasi, mencatat perubahan parameter, menghitung gerak dua fase, lalu memajukan tick. Data disampel setiap enam tick atau 0,2 detik. Handover diproses saat tick target tercapai dan status recovery dievaluasi setiap tick.
+Gambar~\ref{fig:phases} memperlihatkan dinamika spasial model pada konfigurasi 140 burung. Dari distribusi acak pada $t=2$ s, kawanan membentuk lima subarus yang mengalir secara koheren di sekitar L1--L5 pada $t=20$ s, lalu mengalami pengelompokan ulang yang halus sesaat setelah pergantian identitas pemimpin pada $t=35$ s.
 
-Empat file CSV menyimpan time series, event, recovery, dan metadata. Setiap sampel memuat metrik, seed asli run, identitas pemimpin, jumlah handover, dan parameter saat itu. Event mencatat waktu serta ID sebelum dan sesudah pergantian. Riwayat tidak memakai ring buffer, dan ekspor menolak nama target yang sudah ada agar data sebelumnya tidak tertimpa.
+Pada setiap pemanggilan prosedur \kode{go}, model menyesuaikan perubahan populasi bila ada, mencatat perubahan parameter, menjalankan pembaruan gerak dua fase, lalu memajukan \textit{tick}. Perekaman deret waktu dilakukan setiap enam \textit{tick} ($0{,}2$ detik), sedangkan evaluasi pemulihan dijalankan setiap \textit{tick}. Setiap ekspor menghasilkan empat berkas CSV---deret waktu (23 kolom), kejadian, pemulihan, dan metadata---dengan pengamanan penolakan penimpaan berkas yang sudah ada.
 
-\subsection{Verifikasi fungsi}
-Verifikasi dijalankan pada NetLogo 6.4.0 melalui HeadlessWorkspace dan aplikasi grafis aslinya. Sebanyak 21 tes model/regresi serta satu smoke test runner eksperimen lulus. Cakupan utamanya dirangkum pada Tabel~\ref{tab:tests}.
+\subsection{Verifikasi fungsional}
+Verifikasi dilakukan pada NetLogo 6.4.0 melalui \kode{HeadlessWorkspace} dan aplikasi antarmuka grafis aslinya. Sebanyak 21 pengujian model dan regresi, satu pengujian \textit{runner} eksperimen, serta pengujian \textit{smoke} antarmuka grafis seluruhnya lulus. Cakupan pemeriksaan dirangkum pada Tabel~\ref{tab:tests}.
 
 \begin{table}[ht]
 \centering\small
-\caption{Cakupan verifikasi implementasi.}
+\caption{Ringkasan cakupan verifikasi implementasi \kode{FlockLab.nlogo}.}
 \label{tab:tests}
 \begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}Y@{}}
 \toprule
-Aspek & Pemeriksaan \\
+Aspek & Pemeriksaan yang diverifikasi \\
 \midrule
-Peran pemimpin & Tepat lima role unik saat setup, resize, switch-all, dan promosi tunggal. \\
-Kontinuitas & Posisi dan velocity tidak meloncat pada tick handover. \\
-Dinamika & Separation menolak tetangga; kecepatan dan posisi tetap dalam batas. \\
-Reproduksi & Seed dan urutan kontrol sama menghasilkan trajectory sama; pembacaan metrik tidak mengubah RNG model. \\
-Jadwal dan recovery & Target 5/15/30 detik tepat tick; baseline, delayed recovery, dan status censoring diperiksa. \\
-Penyimpanan & Run 620 detik mempertahankan 3.101 sampel, termasuk keadaan awal; ekspor dibaca ulang dan overwrite ditolak. \\
-Antarmuka & Tombol setup, step, go/pause, handover, promosi, preset, dan ekspor diaktifkan pada widget native. \\
+Invarian lima pemimpin & Tepat lima peran unik (L1--L5) terjaga saat inisialisasi, ubah populasi, \textit{switch-all}, dan promosi tunggal. \\
+Kontinuitas kinematika & Posisi dan kecepatan agen tidak mengalami lonjakan sesaat pada \textit{tick} pergantian pemimpin. \\
+Dinamika dan batas & Gaya \textit{separation} menolak tetangga; laju dan koordinat seluruh agen selalu berada dalam batas domain. \\
+Reproduksibilitas & \textit{Seed} dan urutan aksi yang sama menghasilkan lintasan identik; pembacaan metrik tidak menggeser RNG. \\
+Jadwal dan pemulihan & Jadwal 5/15/30 detik tepat pada \textit{tick} target; kalkulasi \textit{baseline}, pemulihan tertunda, dan status tersensor terverifikasi. \\
+Integritas ekspor & Eksekusi 620 detik menyimpan 3.101 sampel 23 kolom tanpa pemotongan; penimpaan berkas target ditolak. \\
+Antarmuka grafis & Seluruh tombol, \textit{slider}, monitor (termasuk \textit{within-group alignment}), dan dua plot aktif tanpa saling menimpa. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 \FloatBarrier
-
-Tes tersebut memeriksa kesesuaian program terhadap aturan yang dirancang. Tes tidak membuktikan bahwa lintasan virtual, bobot interaksi, atau waktu pemulihan model sama dengan kawanan pada video.

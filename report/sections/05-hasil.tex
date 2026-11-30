@@ -1,32 +1,28 @@
 % !TeX root = ../main.tex
-\section{Hasil pilot dan pembahasan}
-\subsection{Pemeriksaan kejadian dan hasil per seed}
-Seluruh run mencapai tick 1.800 atau 60 detik. Setiap time series berisi 301 sampel dengan 22 kolom. Event menunjukkan delapan handover per run pada interval 5 detik, dua pada interval 15 detik, dan satu pada interval 30 detik. Handover pertama masing-masing terjadi pada 25, 35, dan 50 detik karena warmup ditambahkan ke interval awal.
-
-Tabel~\ref{tab:runs} menampilkan rerata waktu pada jendela 20 sampai 60 detik. Kolom recovery hanya mencakup kejadian yang benar-benar mencapai status recovered. Nilainya tidak dipakai sebagai pengganti kejadian yang tersensor.
+\section{Hasil eksperimen dan pembahasan}
+\subsection{Hasil per eksekusi dan pengaruh interval pergantian}
+Seluruh eksekusi pada blok pertama tuntas hingga \textit{tick} 5.400 (180 detik) dengan 901 baris sampel berkolom 23. Pada setiap \textit{seed}, jumlah pergantian pemimpin tepat sesuai jadwal: 32 kejadian pada interval 5 detik, 10 kejadian pada interval 15 detik, dan 5 kejadian pada interval 30 detik. Tabel~\ref{tab:runs} menyajikan metrik per eksekusi pada jendela 20--180 detik, sedangkan Tabel~\ref{tab:groups} merangkum rerata dan simpangan baku antarseed.
 
 \begin{table}[ht]
 \centering\small
-\caption{Hasil per run pada jendela analisis 20 sampai 60 detik.}
+\caption{Hasil per eksekusi eksperimen utama (140 burung, \textit{preset Balanced}, $t\in[20,180]$ s).}
 \label{tab:runs}
-\begin{tabular}{@{}rrrrrr@{}}
+\begin{tabular}{@{}rrrrrrr@{}}
 \toprule
-Seed & Interval (s) & Rerata $A$ & Rerata $D$ & Pulih/kejadian & Recovery teramati (s) \\
+\textit{Seed} & Interval (s) & Rerata $A$ & Rerata $A_{\mathrm{grp}}$ & Rerata $D$ & Pulih/kejadian & Pemulihan (s) \\
 \midrule
 \rawinput generated/run-table.tex
 \bottomrule
 \end{tabular}
 \end{table}
-\FloatBarrier
 
-\subsection{Keselarasan dan jarak terhadap pemimpin}
 \begin{table}[ht]
-\centering
-\caption{Rerata dan simpangan baku dari tiga nilai per seed.}
+\centering\small
+\caption{Ringkasan rerata dan simpangan baku antarseed pada eksperimen frekuensi pergantian pemimpin.}
 \label{tab:groups}
-\begin{tabular}{@{}rrr@{}}
+\begin{tabular}{@{}rrrrr@{}}
 \toprule
-Interval (s) & Rerata waktu $A$ & Rerata waktu $D$ \\
+Interval (s) & Rerata $A$ & Rerata $A_{\mathrm{grp}}$ & Rerata $D$ & Laju rata-rata \\
 \midrule
 \rawinput generated/group-table.tex
 \bottomrule
@@ -34,45 +30,65 @@ Interval (s) & Rerata waktu $A$ & Rerata waktu $D$ \\
 \end{table}
 \FloatBarrier
 
-Pada pilot ini, interval 5 detik menghasilkan alignment global lebih tinggi, tetapi jarak pengikut terhadap pemimpinnya juga lebih besar daripada dua kondisi lainnya. Kedua metrik tidak memberikan urutan kualitas yang sama. Pergantian yang sering mengubah assigned leader sehingga pengikut harus mengejar target baru, sedangkan alignment global hanya mengukur kesamaan arah agregat, bukan kedekatan formasi.
+Hasil pada Tabel~\ref{tab:groups} menyingkap pola menarik yang baru tampak jelas ketika keselarasan global ($A$) dan keselarasan dalam kelompok ($A_{\mathrm{grp}}$) diamati bersama. Interval 5 detik mencatat keselarasan global tertinggi ($0{,}845\pm 0{,}038$), jarak ke pemimpin terkecil ($5{,}03\pm 0{,}11$), dan laju rata-rata terendah ($2{,}74\pm 0{,}11$). Sebaliknya, interval 30 detik menghasilkan keselarasan global terendah ($0{,}673\pm 0{,}027$), namun keselarasan dalam kelompok tertinggi ($0{,}981\pm 0{,}004$).
 
-Interval 30 detik menghasilkan jarak rata-rata paling kecil pada jendela yang diamati. Namun, kondisi ini baru mengalami satu handover per run. Sebagian besar jendela analisisnya berada sebelum handover pertama, sehingga hasil tersebut tidak dapat langsung dibaca sebagai bukti bahwa interval 30 detik selalu paling baik setelah gangguan.
+Mekanisme di balik perbedaan ini bersumber dari interaksi antara skala waktu pergantian dan pemisahan fase orbit lima pemimpin. Pada interval 30 detik, pengikut memiliki waktu cukup panjang untuk menyebar mengikuti slot pemimpin masing-masing yang berjarak fase $72^\circ$. Akibatnya, setiap subkelompok bergerak sangat kompak secara internal ($A_{\mathrm{grp}}=0{,}981$), tetapi arah gerak kelima subkelompok berbeda-beda sehingga sebagian vektor kecepatannya saling meniadakan dalam perhitungan $A$. Sebaliknya, pada interval 5 detik, identitas pemimpin berganti sebelum pengikut sempat tersebar penuh ke tepi orbit. Pengikut terus ditarik berulang melintasi area tengah arena menuju pemimpin baru; konvergensi transien yang berulang ini membuat kawanan lebih sering bergerak searah menuju pusat massa (menaikkan $A$ dan memperkecil $D$), tetapi sekaligus mengerem laju rata-rata dan sedikit menurunkan keteraturan internal kelompok ($A_{\mathrm{grp}}=0{,}966$).
 
-\begin{figure}[h]
+\begin{figure}[ht]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=0.96\linewidth,height=51mm,xmin=20,xmax=60,ymin=0,ymax=1,
-xlabel={Waktu simulasi (s)},ylabel={Alignment $A$},grid=major,
-grid style={gray!25},tick label style={font=\small},label style={font=\small},
-legend style={font=\small,at={(0.5,1.02)},anchor=south,legend columns=3,draw=none}]
-\addplot[black,thick] table[x=time,y=a5,col sep=comma]{figures/pilot-curves.csv};\addlegendentry{5 detik}
-\addplot[gray,dashed,thick] table[x=time,y=a15,col sep=comma]{figures/pilot-curves.csv};\addlegendentry{15 detik}
-\addplot[black,densely dotted,thick] table[x=time,y=a30,col sep=comma]{figures/pilot-curves.csv};\addlegendentry{30 detik}
+\begin{axis}[
+  width=0.96\linewidth,height=44mm,xmin=20,xmax=180,ymin=0.35,ymax=1.02,
+  xlabel={Waktu simulasi (s)},ylabel={Keselarasan $A$},grid=major,
+  grid style={softgrid},tick label style={font=\small},label style={font=\small},
+  legend style={font=\small,at={(0.5,1.03)},anchor=south,legend columns=3,draw=none}
+]
+\addplot[itbblue,thick] table[x=time,y=a5,col sep=comma]{figures/pilot-curves.csv};\addlegendentry{Interval 5 s}
+\addplot[terracotta,dashed,thick] table[x=time,y=a15,col sep=comma]{figures/pilot-curves.csv};\addlegendentry{Interval 15 s}
+\addplot[slate,densely dotted,very thick] table[x=time,y=a30,col sep=comma]{figures/pilot-curves.csv};\addlegendentry{Interval 30 s}
 \end{axis}
 \end{tikzpicture}
-\vspace{3mm}
+\vspace{2mm}
 \begin{tikzpicture}
-\begin{axis}[width=0.96\linewidth,height=51mm,xmin=20,xmax=60,ymin=0,
-xlabel={Waktu simulasi (s)},ylabel={Jarak $D$},grid=major,
-grid style={gray!25},tick label style={font=\small},label style={font=\small}]
-\addplot[black,thick] table[x=time,y=d5,col sep=comma]{figures/pilot-curves.csv};
-\addplot[gray,dashed,thick] table[x=time,y=d15,col sep=comma]{figures/pilot-curves.csv};
-\addplot[black,densely dotted,thick] table[x=time,y=d30,col sep=comma]{figures/pilot-curves.csv};
+\begin{axis}[
+  width=0.96\linewidth,height=40mm,xmin=20,xmax=180,ymin=0.88,ymax=1.005,
+  xlabel={Waktu simulasi (s)},ylabel={Keselarasan grup $A_{\mathrm{grp}}$},grid=major,
+  grid style={softgrid},tick label style={font=\small},label style={font=\small}
+]
+\addplot[itbblue,thick] table[x=time,y=w5,col sep=comma]{figures/pilot-curves.csv};
+\addplot[terracotta,dashed,thick] table[x=time,y=w15,col sep=comma]{figures/pilot-curves.csv};
+\addplot[slate,densely dotted,very thick] table[x=time,y=w30,col sep=comma]{figures/pilot-curves.csv};
 \end{axis}
 \end{tikzpicture}
-\caption{Rerata metrik pada setiap waktu dari tiga seed per kondisi. Grafik menggambarkan keluaran model, bukan data pengukuran dari video. Angka dalam Tabel~\ref{tab:groups} adalah rerata waktu per seed, bukan hanya nilai pada ujung grafik.}
+\vspace{2mm}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.96\linewidth,height=42mm,xmin=20,xmax=180,ymin=3.5,ymax=9.5,
+  xlabel={Waktu simulasi (s)},ylabel={Jarak ke pemimpin $D$},grid=major,
+  grid style={softgrid},tick label style={font=\small},label style={font=\small}
+]
+\addplot[itbblue,thick] table[x=time,y=d5,col sep=comma]{figures/pilot-curves.csv};
+\addplot[terracotta,dashed,thick] table[x=time,y=d15,col sep=comma]{figures/pilot-curves.csv};
+\addplot[slate,densely dotted,very thick] table[x=time,y=d30,col sep=comma]{figures/pilot-curves.csv};
+\end{axis}
+\end{tikzpicture}
+\caption{Rerata kurva waktu dari tiga \textit{seed} untuk keselarasan global ($A$), keselarasan dalam kelompok ($A_{\mathrm{grp}}$), dan jarak ke pemimpin ($D$) pada interval 5, 15, dan 30 detik (140 burung, \textit{preset Balanced}).}
 \label{fig:curves}
 \end{figure}
 \FloatBarrier
 
+Kurva pada Gambar~\ref{fig:curves} mengonfirmasi mekanisme tersebut. Pada interval 15 dan 30 detik, lonjakan periodik jarak $D$ tampak jelas setiap kali pergantian pemimpin terjadi, diikuti fase relaksasi menuju formasi yang lebih teratur ($A_{\mathrm{grp}}>0{,}97$). Pada interval 5 detik, osilasi $D$ berfrekuensi tinggi dengan amplitudo lebih kecil karena kawanan selalu berada dalam rezim transien.
+
 \subsection{Pemulihan dan kejadian tersensor}
+Tabel~\ref{tab:recovery} merangkum status pemulihan seluruh kejadian pada eksperimen utama. Pada interval 5 detik, hanya 55 dari 96 kejadian ($57{,}3\%$) yang sempat memenuhi syarat pemulihan sebelum pergantian berikutnya tiba, sementara 38 kejadian tersensor dan 3 kejadian tepat berada di ujung simulasi (\kode{pending}). Rasio pemulihan meningkat menjadi 22/30 ($73{,}3\%$) pada interval 15 detik dan 10/15 ($66{,}7\%$) pada interval 30 detik.
+
 \begin{table}[ht]
 \centering\small
-\caption{Status recovery seluruh kejadian pada tiga seed. Rerata recovery hanya untuk kejadian pulih yang teramati.}
+\caption{Distribusi status pemulihan seluruh kejadian pergantian pemimpin pada tiga \textit{seed}.}
 \label{tab:recovery}
 \begin{tabular}{@{}rrrrrr@{}}
 \toprule
-Interval (s) & Kejadian & Pulih & Censored & Pending akhir & Rerata teramati (s) \\
+Interval (s) & Total kejadian & Pulih & Tersensor & \textit{Pending} akhir & Rerata teramati (s) \\
 \midrule
 \rawinput generated/recovery-table.tex
 \bottomrule
@@ -80,6 +96,53 @@ Interval (s) & Kejadian & Pulih & Censored & Pending akhir & Rerata teramati (s)
 \end{table}
 \FloatBarrier
 
-Pada interval 5 detik, banyak kejadian mencapai switch berikutnya sebelum memenuhi syarat pemulihan. Tiga status pending pada kondisi tersebut berasal dari handover tepat pada akhir run, sehingga tidak tersedia waktu observasi sesudahnya. Kondisi ini menjelaskan mengapa recovery teramati yang lebih singkat tidak boleh langsung ditafsirkan sebagai pemulihan keseluruhan yang lebih cepat: hanya kejadian yang sempat pulih yang masuk rerata.
+Rerata waktu pemulihan teramati yang tampak lebih singkat pada interval 5 detik ($3{,}23$ detik dibanding $7{,}58$ dan $11{,}74$ detik) tidak boleh diartikan bahwa pemulihan keseluruhan berlangsung lebih cepat. Nilai tersebut mengalami bias penyensoran: kejadian yang membutuhkan waktu lebih dari 5 detik otomatis terpotong dan keluar dari perhitungan rerata teramati. Selain itu, karena panjang jendela observasi pascapergantian berbeda antarinterval, perbandingan pemulihan tetap harus dibaca bersama proporsi kejadian tersensor.
 
-Jumlah kejadian per kondisi dan panjang waktu observasi setelah setiap kejadian tidak sama. Selain itu, baseline tiga detik dapat diambil ketika sistem masih berada dalam transient dari gangguan sebelumnya. Karena hanya terdapat tiga seed dan durasi run singkat, hasil disajikan secara deskriptif tanpa uji signifikansi atau penetapan interval optimal. Untuk perbandingan yang lebih kuat, desain berikutnya perlu menyamakan horizon pengamatan pascahandover dan menetapkan penanganan data tersensor sejak awal.
+\subsection{Sensitivitas terhadap \textit{preset} interaksi}
+Untuk menguji seberapa kuat dinamika kawanan bergantung pada keseimbangan bobot interaksi lokal terhadap tarikan pemimpin, Tabel~\ref{tab:presets} dan Gambar~\ref{fig:preset-curves} membandingkan \textit{preset Close}, \textit{Balanced}, dan \textit{Loose} pada interval tetap 15 detik.
+
+\begin{table}[ht]
+\centering\small
+\caption{Perbandingan hasil eksperimen sensitivitas \textit{preset} interaksi (140 burung, interval 15 s, $t\in[20,180]$ s).}
+\label{tab:presets}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textit{Preset} & Rerata $A$ & Rerata $A_{\mathrm{grp}}$ & Rerata $D$ & Laju & Pulih & Pemulihan (s) \\
+\midrule
+\rawinput generated/preset-table.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.96\linewidth,height=44mm,xmin=20,xmax=180,ymin=0.35,ymax=1.02,
+  xlabel={Waktu simulasi (s)},ylabel={Keselarasan $A$},grid=major,
+  grid style={softgrid},tick label style={font=\small},label style={font=\small},
+  legend style={font=\small,at={(0.5,1.03)},anchor=south,legend columns=3,draw=none}
+]
+\addplot[terracotta,dashed,thick] table[x=time,y=aclose,col sep=comma]{figures/preset-curves.csv};\addlegendentry{Close}
+\addplot[itbblue,thick] table[x=time,y=abalanced,col sep=comma]{figures/preset-curves.csv};\addlegendentry{Balanced}
+\addplot[slate,densely dotted,very thick] table[x=time,y=aloose,col sep=comma]{figures/preset-curves.csv};\addlegendentry{Loose}
+\end{axis}
+\end{tikzpicture}
+\vspace{2mm}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.96\linewidth,height=42mm,xmin=20,xmax=180,ymin=3.5,ymax=9.5,
+  xlabel={Waktu simulasi (s)},ylabel={Jarak ke pemimpin $D$},grid=major,
+  grid style={softgrid},tick label style={font=\small},label style={font=\small}
+]
+\addplot[terracotta,dashed,thick] table[x=time,y=dclose,col sep=comma]{figures/preset-curves.csv};
+\addplot[itbblue,thick] table[x=time,y=dbalanced,col sep=comma]{figures/preset-curves.csv};
+\addplot[slate,densely dotted,very thick] table[x=time,y=dloose,col sep=comma]{figures/preset-curves.csv};
+\end{axis}
+\end{tikzpicture}
+\caption{Perbandingan kurva keselarasan global ($A$) dan jarak ke pemimpin ($D$) pada \textit{preset Close}, \textit{Balanced}, dan \textit{Loose} (rerata tiga \textit{seed}, 140 burung, interval 15 detik).}
+\label{fig:preset-curves}
+\end{figure}
+\FloatBarrier
+
+Perbedaan rezim antar-\textit{preset} sangat kontras. Pada \textit{preset Loose}, radius persepsi lebih besar ($r_p=12$) sedangkan bobot pemimpin lebih rendah ($w_\ell=1{,}0$), sehingga kopel lokal antarburung lintas subkelompok mendominasi tarikan slot pemimpin individual. Kawanan menyatu menjadi arus kolektif tunggal yang sangat selaras ($A=0{,}972\pm 0{,}005$, $A_{\mathrm{grp}}=0{,}989\pm 0{,}000$), jarak ke pemimpin paling rendah ($D=4{,}85\pm 0{,}05$), serta pemulihan tercepat dan paling konsisten (27/30 pulih dengan rerata $2{,}90$ detik). Sebaliknya, pada \textit{preset Close}, bobot pemimpin tinggi ($w_\ell=2{,}0$) dan radius persepsi sempit ($r_p=8$) mengikat tiap subkelompok lebih kuat pada slot pemimpin masing-masing; keteraturan internal tetap tinggi ($A_{\mathrm{grp}}=0{,}976$), tetapi keselarasan global turun ke $0{,}620\pm 0{,}008$ karena kelima subkelompok bergerak lebih independen. \textit{Preset Balanced} berada tepat di antara kedua rezim tersebut, mempertahankan struktur lima subkelompok yang teramati sekaligus menjaga arus kolektif yang stabil.

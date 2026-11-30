@@ -19,9 +19,9 @@ Model ini mengimplementasikan kawanan burung 2D yang terinspirasi video Birds-Sw
 
 - Agen berada pada bidang berbatas x = -60..60 dan y = -38..38. Wrapping dimatikan: burung di sisi berlawanan bukan tetangga melalui tepi dunia.
 - Lima pemimpin dibedakan melalui warna, ukuran lebih besar dan label L1–L5. Setiap pengikut mempunyai role penugasan. Penugasan tidak berubah kecuali burung dipromosikan; pemimpin lama menjadi pengikut dari role lamanya.
-- **Separation** mendorong burung menjauh dari tetangga menggunakan arah berlawanan terhadap delta posisi, dibobot terbalik dengan kuadrat jarak. **Alignment** mengarah ke rerata velocity tetangga. **Cohesion** mengarah ke rerata posisi tetangga. Tetangga diukur dalam perception-radius; tidak ada jaminan bebas tabrakan.
-- Pengikut tertarik ke offset stabil di sekitar pemimpin role-nya. Follower mempunyai pengetahuan global mengenai assigned leader, meskipun pemimpin di luar radius persepsi lokal.
-- Pemimpin diarahkan ke slot di sekitar pusat virtual bergerak. Lintasan ini asumsi implementasi untuk mengarahkan kawanan, bukan mekanisme biologis yang dapat dibuktikan dari video.
+- **Separation** mendorong burung menjauh dari tetangga menggunakan arah berlawanan terhadap delta posisi, dibobot terbalik dengan kuadrat jarak dan diskalakan dengan $1/\sqrt{m_i}$ agar gaya tolak tetap responsif pada kepadatan tinggi. **Alignment** mengarah ke rerata velocity tetangga. **Cohesion** mengarah ke rerata posisi tetangga. Tetangga diukur dalam perception-radius; tidak ada jaminan bebas tabrakan.
+- Pengikut tertarik ke offset stabil di sekitar pemimpin role-nya. Gaya tarik pemimpin disaturasi secara halus hingga magnitudo maksimum 3,0 di luar `formation-radius` agar separation, alignment, dan cohesion tetap bekerja saat pengikut mengejar dari jarak jauh. Follower mempunyai pengetahuan global mengenai assigned leader, meskipun pemimpin di luar radius persepsi lokal.
+- Pemimpin diarahkan ke slot di sekitar pusat virtual bergerak secara koheren (orbit terpadu) agar kelima sub-kelompok tetap membentuk satu kawanan besar yang mengalir. Lintasan ini asumsi implementasi untuk mengarahkan kawanan, bukan mekanisme biologis yang dapat dibuktikan dari video.
 - Update memakai dua fase: semua next-velocity dihitung dari state lama, lalu velocity dan posisi seluruh burung diterapkan. Integrasi Euler semi-implisit, timestep 1/30 detik, batas speed/acceleration, soft boundary dan clamp koordinat.
 - Kondisi awal pengikut tersebar acak lalu berkumpul mengikuti role. Noise merupakan gaya acak uniform yang dikendalikan seed; bukan turbulensi fisik atau inferensi dari rekaman.
 - `seed-value` baru efektif saat SETUP. `run-seed` mempertahankan seed asli run saat kontrol seed diubah di tengah jalan. Membaca metrik tidak mengonsumsi RNG simulasi atau mengubah trajectory.
@@ -29,7 +29,8 @@ Model ini mengimplementasikan kawanan burung 2D yang terinspirasi video Birds-Sw
 
 ### Metrik dan recovery
 
-- **global-alignment** = panjang jumlah vektor velocity / jumlah speed, pada rentang 0–1. Ini alignment berbobot speed, berbeda dari rerata heading unit pada prototipe web lama. Dua subkelompok teratur yang bergerak berlainan arah dapat memiliki alignment global rendah.
+- **global-alignment** = panjang jumlah vektor velocity / jumlah speed seluruh burung, pada rentang 0–1. Dua subkelompok teratur yang bergerak berlainan arah dapat memiliki alignment global lebih rendah.
+- **within-group-alignment** = rata-rata alignment berbobot speed di dalam masing-masing dari lima sub-kelompok role (0–4), untuk membedakan kekompakan internal sub-kelompok dari keselarasan global.
 - **assigned-leader-distance** = rerata jarak pengikut ke pemimpin role-nya; pemimpin tidak termasuk pembagi.
 - Monitor juga menampilkan average-speed, simulation-time, leader-count dan handover-count.
 - Recovery adalah definisi operasional tambahan. Baseline dihitung dari sampel pada 3 detik **sebelum** switch, tidak termasuk tick switch. Alignment harus >= baseline alignment − 0.05 dan jarak <= baseline jarak × 1.10 terus selama dua detik penuh. Pemeriksaan dilakukan setiap tick.
@@ -42,7 +43,7 @@ Riwayat disimpan lengkap, newest-first, bukan ring buffer. Sampling setiap enam 
 
 Set `export-prefix` ke nama file lokal tanpa ekstensi; direktori parent harus sudah ada. Klik **EXPORT FULL CSV (NO OVERWRITE)** untuk menghasilkan:
 
-- `_timeseries.csv`: 22 kolom; tick, waktu simulasi, tiga metrik, run seed, handover count, lima leader IDs berurutan role, dan seluruh parameter saat sampel. Header adalah skema kanonis.
+- `_timeseries.csv`: 23 kolom; tick, waktu simulasi, metrik global, run seed, handover count, lima leader IDs berurutan role, seluruh parameter saat sampel, dan `within_group_alignment`. Header adalah skema kanonis.
 - `_events.csv`: tick, waktu, tipe event, role, before/after leader ID dan detail perubahan parameter. Satu switch-all menghasilkan lima baris role pada tick sama.
 - `_recovery.csv`: switch ID, start tick, tipe, baseline, status, stable-start tick dan elapsed recovery.
 - `_metadata.csv`: seed asli, requested seed control, parameter terakhir, timestep, waktu akhir dan interpretasi recovery.

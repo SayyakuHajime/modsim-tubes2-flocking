@@ -1,16 +1,20 @@
 % !TeX root = ../main.tex
 \section{Kesimpulan}
-Implementasi native NetLogo telah menyediakan simulasi kawanan dengan tepat lima peran pemimpin, interaksi lokal, pergantian identitas pemimpin, kontrol parameter, serta keluaran yang dapat direproduksi. Verifikasi fungsi mendukung kesesuaian program terhadap aturan model dan ketepatan jadwal handover berbasis tick.
+Implementasi native NetLogo \kode{FlockLab.nlogo} berhasil merealisasikan simulasi kawanan burung dengan tepat lima peran pemimpin (L1--L5), aturan interaksi lokal ternormalisasi, saturasi gaya pengarah pemimpin, pergantian identitas pemimpin terjadwal, serta perekaman data yang deterministik. Seluruh 21 pengujian fungsional, pengujian \textit{runner} eksperimen, dan pengujian antarmuka grafis lulus pada NetLogo 6.4.0.
 
-Pilot menunjukkan bahwa frekuensi pergantian pemimpin memengaruhi beberapa ukuran dengan cara berbeda. Interval 5 detik memberikan alignment global lebih tinggi pada data ini, tetapi juga jarak pemimpin lebih besar dan lebih banyak kejadian yang belum pulih sebelum pergantian berikutnya. Temuan ini mendukung penggunaan beberapa metrik sekaligus. Pilot belum cukup untuk menetapkan interval terbaik atau menyimpulkan perilaku kawanan nyata.
+Eksperimen pada 140 burung selama 180 detik menunjukkan dua temuan utama. Pertama, frekuensi pergantian pemimpin memicu kompromi antara keselarasan global dan keteraturan internal kelompok: interval 5 detik meningkatkan keselarasan global ($0{,}845$) melalui konvergensi transien berulang, tetapi menurunkan keselarasan dalam kelompok ($0{,}966$) serta menyebabkan hampir empat puluh persen kejadian tersensor sebelum pulih; interval 15--30 detik memberi ruang bagi lima subkelompok untuk membentuk keteraturan internal tinggi ($0{,}976$--$0{,}981$). Kedua, sensitivitas \textit{preset} membuktikan bahwa rasio bobot pemimpin terhadap radius persepsi lokal menentukan rezim kawanan: \textit{Loose} mendorong arus tunggal berkeselarasan tinggi ($A=0{,}972$, pemulihan $2{,}90$ detik), sedangkan \textit{Close} memisahkan lima subkelompok secara tajam ($A=0{,}620$). Pengukuran serentak $A$ dan $A_{\mathrm{grp}}$ terbukti esensial agar dinamika multi-pemimpin tidak salah ditafsirkan.
 
 \section{Petunjuk reproduksi}
-Buka \kode{FlockLab.nlogo} menggunakan NetLogo 6.4.0. Untuk mengulang pilot dari direktori proyek, jalankan:
+Buka \kode{FlockLab.nlogo} menggunakan NetLogo 6.4.0 untuk menjalankan simulasi secara interaktif. Untuk mengulang seluruh eksperimen utama dan sensitivitas \textit{preset} dari direktori proyek, jalankan perintah berikut (gunakan folder tujuan baru agar data lama tidak tertimpa):
 \begin{verbatim}
 python3 experiments/run_experiments.py \
-  --seeds 101,202,303 --duration-seconds 60 \
-  --population 30 --output runs/pilot-baru
+  --seeds 101,202,303 --duration-seconds 180 --population 140 \
+  --intervals 5,15,30 --preset balanced --output runs/main-study-140
+python3 experiments/run_experiments.py \
+  --seeds 101,202,303 --duration-seconds 180 --population 140 \
+  --intervals 15 --preset close --output runs/preset-close-140
+python3 experiments/run_experiments.py \
+  --seeds 101,202,303 --duration-seconds 180 --population 140 \
+  --intervals 15 --preset loose --output runs/preset-loose-140
 \end{verbatim}
-Gunakan direktori output baru agar tidak menimpa hasil yang sudah ada. Data sumber laporan berada di \kode{runs/verified-pilot/}. Perhitungan tabel dan kurva dapat diulang dengan \kode{python3 report/analyze\_pilot.py}. Dari folder \kode{report}, PDF dapat dibangun dengan \kode{latexmk -pdf -outdir=build main.tex}. Analisis memakai Python standard library; pembukaan model NetLogo tidak bergantung pada Python.
-
-Repositori private tersedia pada \href{https://github.com/SayyakuHajime/modsim-tubes2-flocking}{SayyakuHajime/modsim-tubes2-flocking}. Akses repositori memerlukan izin akun, sedangkan model dapat dijalankan secara lokal tanpa layanan daring.
+Tabel dan kurva laporan dihitung ulang melalui \kode{python3 report/analyze\_pilot.py}, dilanjutkan pengujian konsistensi dengan \kode{python3 report/test\_analysis.py}. Dokumen PDF dikompilasi dari direktori \kode{report} dengan perintah \kode{latexmk -pdf -outdir=build main.tex}. Seluruh kode, tes, data eksperimen, dan sumber laporan tersimpan pada repositori public \href{https://github.com/SayyakuHajime/modsim-tubes2-flocking}{SayyakuHajime/modsim-tubes2-flocking}.

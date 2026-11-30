@@ -1,12 +1,29 @@
 % !TeX root = ../main.tex
 \section{Pendahuluan}
-Video \kode{Birds-Swarm-Must-See.mp4} memperlihatkan kawanan burung yang bergerak bersama sambil mengubah bentuk dan kepadatannya. Tugas Besar 2 meminta implementasi fenomena tersebut menggunakan NetLogo. Arahan lisan dosen, sebagaimana dikonfirmasi dalam pembahasan tugas, menetapkan keberadaan tepat lima pemimpin. Jumlah ini menjadi ketentuan model, bukan hasil pendeteksian individu pemimpin dari rekaman.
+Video acuan \kode{Birds-Swarm-Must-See.mp4} memperlihatkan kawanan burung yang terbang secara terkoordinasi sembari terus mengubah arah, kerapatan, dan struktur formasi. Tugas Besar 2 mata kuliah Pemodelan dan Simulasi menuntut pembangunan simulasi fenomena tersebut menggunakan NetLogo dengan ketentuan khusus dari dosen pengampu berupa keberadaan tepat lima pemimpin. Jumlah lima pemimpin ini merupakan spesifikasi perancangan model, bukan hasil pelacakan individu pada rekaman video.
 
-Pendekatan berbasis agen digunakan agar gerak kawanan muncul dari aturan yang dijalankan setiap burung. Reynolds menjelaskan pembentukan gerak kolektif melalui interaksi perilaku agen yang relatif sederhana \cite{reynolds1987}. Model \textit{Flocking} pada pustaka NetLogo menggunakan separation, alignment, dan cohesion tanpa pemimpin khusus \cite{wilensky1998}. Dalam pekerjaan ini, ketiga interaksi tersebut dipadukan dengan penugasan pengikut kepada lima peran pemimpin sesuai kebutuhan tugas.
+Pendekatan pemodelan berbasis agen (\textit{agent-based modeling}) dipilih karena pola gerak kolektif dapat direkonstruksi langsung dari aturan interaksi lokal tiap individu. Reynolds merumuskan tiga aturan dasar gerak kawanan---pemisahan (\textit{separation}), penyelarasan arah (\textit{alignment}), dan kohesi (\textit{cohesion})---yang mampu memunculkan perilaku kolektif tanpa kendali terpusat \cite{reynolds1987}. Dalam literatur fisika sistem kompleks, Vicsek dkk. menunjukkan bagaimana interaksi penyelarasan lokal menghasilkan transisi menuju gerak teratur yang diukur melalui parameter polarisasi \cite{vicsek1995}. Sementara itu, Couzin dkk. memperlihatkan bahwa sebagian kecil individu terinformasi sudah cukup untuk memandu arah gerak kelompok besar secara efektif melalui interaksi sosial \cite{couzin2005}. Model \textit{Flocking} bawaan pustaka NetLogo menerapkan ketiga aturan Reynolds tanpa peran pemimpin khusus \cite{wilensky1998}, sehingga penelitian ini memperluasnya dengan lima peran pemimpin yang dapat berganti secara berkala.
 
-Hasil implementasi berupa model native \kode{FlockLab.nlogo}. Model menyediakan pengaturan parameter, pergantian identitas pemimpin, pengamatan metrik, dan penyimpanan data. Untuk memeriksa kegunaannya, dilakukan pilot pergantian pemimpin setiap 5, 15, dan 30 detik simulasi. Pilot ini merupakan analisis tambahan, bukan persyaratan yang dinyatakan dalam teks tugas.
+Keluaran utama pekerjaan ini adalah model native \kode{FlockLab.nlogo} pada NetLogo 6.4.0 yang dilengkapi pengaturan parameter interaktif, pergantian identitas pemimpin, pemantauan metrik waktu nyata, serta ekspor data terstruktur. Untuk mengevaluasi dinamika sistem secara kuantitatif, dilakukan eksperimen utama perbandingan interval pergantian pemimpin (5, 15, dan 30 detik) dan eksperimen sensitivitas \textit{preset} interaksi (\textit{Close}, \textit{Balanced}, dan \textit{Loose}) pada populasi 140 burung.
 
-\subsection{Tujuan dan batas pemodelan}
-Tujuan implementasi adalah membentuk simulasi kawanan yang dapat dijalankan di NetLogo, mempertahankan lima pemimpin selama simulasi, dan memperlihatkan pengaruh aturan interaksi melalui keluaran yang dapat diamati. Gerakan video dipakai sebagai acuan kualitatif berupa terbang bersama, perubahan arah, dan perubahan susunan kawanan.
+\subsection{Pemetaan fenomena dan batasan pemodelan}
+Rekaman video digunakan sebagai acuan kualitatif atas dinamika kawanan yang ingin direpresentasikan. Tabel~\ref{tab:video-map} merangkum pemetaan antara perilaku yang teramati pada video dan mekanisme yang dibangun di dalam model.
 
-Bidang simulasi dibuat dua dimensi. Ketinggian terbang, perspektif kamera, aerodinamika, energi, cuaca, dan predator tidak dimodelkan. Parameter tidak diestimasi dari pelacakan posisi burung dalam video. Karena itu, kemiripan visual dan keberhasilan program tidak diperlakukan sebagai bukti bahwa model telah memprediksi perilaku burung nyata.
+\begin{table}[ht]
+\centering\small
+\caption{Pemetaan perilaku kualitatif video acuan ke mekanisme model \kode{FlockLab.nlogo}.}
+\label{tab:video-map}
+\begin{tabularx}{\linewidth}{@{}p{0.31\linewidth}Y@{}}
+\toprule
+Fenomena pada video & Representasi dalam model \\
+\midrule
+Terbang bersama tanpa tabrakan rapat & Aturan lokal \textit{separation} ternormalisasi, \textit{alignment}, dan \textit{cohesion} dalam radius persepsi $r_p$. \\
+Perubahan arah kolektif dan arus mengalir & Lintasan lima pemimpin yang bergerak mengelilingi pusat virtual secara kontinu dengan pergeseran fase. \\
+Pelebaran, penyempitan, dan subarus kawanan & Penugasan pengikut ke lima peran pemimpin (L1--L5) dengan saturasi gaya pengarah dan variasi bobot interaksi. \\
+Pergantian formasi dan pengelompokan ulang & Mekanisme pergantian identitas pemimpin berkala (\textit{auto-handover}) maupun manual tanpa diskontinuitas gerak. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+Pemodelan dibatasi pada ruang dua dimensi dengan satuan jarak abstrak dan waktu simulasi diskret. Faktor ketinggian terbang, perspektif kamera, aerodinamika, pengeluaran energi, angin, serta gangguan predator berada di luar cakupan model. Selain itu, parameter model tidak dikalibrasi melalui ekstraksi koordinat burung dari video, sehingga seluruh analisis kuantitatif berfokus pada mekanisme internal dan sensitivitas model.

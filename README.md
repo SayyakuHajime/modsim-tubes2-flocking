@@ -35,7 +35,6 @@ Interval handover 5/15/30 detik dan analisis recovery adalah fasilitas eksperime
 
 ```text
 TUBES2/
-├── CONTRACT.md                    # kontrak tugas yang disediakan; tidak diubah
 ├── FlockLab.nlogo                 # model, interface, dan Info NetLogo
 ├── README.md                      # petunjuk berbahasa Indonesia
 ├── Info.md                        # sumber tab Info yang tertanam di model
@@ -105,13 +104,14 @@ apply-loose
 export-history
 ```
 
-Reporters utama: `leader-count`, `simulation-time`, `global-alignment`, `assigned-leader-distance`, `average-speed`, `handover-count`, `recovery-status`, dan `recovery-time` (`-1` bila belum recovered). Rincian semua parameter dan reporter ada di tab **Info** model.
+Reporters utama: `leader-count`, `simulation-time`, `global-alignment`, `within-group-alignment`, `assigned-leader-distance`, `average-speed`, `handover-count`, `recovery-status`, dan `recovery-time` (`-1` bila belum recovered). Rincian semua parameter dan reporter ada di tab **Info** model.
 
 ## Asumsi dan metrik
 
-Model memakai update dua fase dari keadaan lama seluruh burung: hitung `next-vx/next-vy`, kemudian terapkan velocity dan posisi (Euler semi-implisit). Pemimpin diarahkan ke slot di sekitar virtual center bergerak; ini asumsi implementasi, bukan fakta yang disimpulkan dari video. Follower menggabungkan separation lokal, alignment, cohesion, dan tarikan ke pemimpin role yang ditugaskan. Kecepatan dan akselerasi dibatasi; soft-boundary dan clamp mencegah burung keluar arena.
+Model memakai update dua fase dari keadaan lama seluruh burung: hitung `next-vx/next-vy`, kemudian terapkan velocity dan posisi (Euler semi-implisit). Pemimpin diarahkan ke slot di sekitar virtual center bergerak; ini asumsi implementasi, bukan fakta yang disimpulkan dari video. Follower menggabungkan separation lokal (ternormalisasi $1/\sqrt{m_i}$), alignment, cohesion, dan tarikan ke pemimpin role yang ditugaskan dengan saturasi halus di luar `formation-radius`. Kecepatan dan akselerasi dibatasi; soft-boundary dan clamp mencegah burung keluar arena.
 
-- `global-alignment` adalah panjang vektor jumlah velocity dibagi jumlah speed, sehingga 0–1. Metrik global ini dapat menyembunyikan dua kelompok yang masing-masing selaras ke arah berbeda.
+- `global-alignment` adalah panjang vektor jumlah velocity dibagi jumlah speed pada seluruh burung (0–1).
+- `within-group-alignment` adalah rerata keselarasan arah di dalam masing-masing dari lima kelompok pemimpin (0–1), membedakan ketidakselarasan global akibat perbedaan arah antar-subkelompok dari ketidakteraturan internal.
 - `assigned-leader-distance` adalah rerata jarak follower ke current leader role-nya.
 - Monitor juga menampilkan rata-rata speed, waktu simulasi dan jumlah handover.
 - **Recovery (analisis tambahan):** baseline adalah rerata alignment dan jarak selama 3 detik sebelum switch. Pulih jika alignment ≥ baseline − 0,05 dan jarak ≤ 1,10 × baseline secara terus-menerus selama 2 detik penuh. Jika belum ada baseline 3 detik: `insufficient-baseline`. Jika belum stabil: `pending`; switch lain sebelum pulih mengubah catatan sebelumnya menjadi `censored`; run yang selesai saat `pending` adalah right-censored, bukan recovery time nol. Ini definisi operasional, bukan standar biologi.
@@ -120,7 +120,7 @@ Model memakai update dua fase dari keadaan lama seluruh burung: hitung `next-vx/
 
 Model menyimpan riwayat lengkap (tidak memakai ring buffer), sampling setiap 6 tick/0,2 detik dan saat event. List disimpan newest-first. `export-history` menulis riwayat dalam urutan tick menaik:
 
-- `<prefix>_timeseries.csv`: 22 kolom—tick/waktu, metrik, seed asli run, jumlah handover, ID pemimpin, dan seluruh parameter pada saat sampel. Perubahan kontrol tidak menulis ulang sampel lama.
+- `<prefix>_timeseries.csv`: 23 kolom—tick/waktu, metrik (termasuk `within_group_alignment`), seed asli run, jumlah handover, ID pemimpin, dan seluruh parameter pada saat sampel. Perubahan kontrol tidak menulis ulang sampel lama.
 - `<prefix>_events.csv`: tick/waktu, jenis event, role, ID leader sebelum/sesudah dan detail. Handover all-role membuat lima baris role pada tick yang sama.
 - `<prefix>_recovery.csv`: switch, tick, baseline, status, awal window stabil dan recovery time.
 - `<prefix>_metadata.csv`: seed, populasi final, seluruh bobot/radius/noise, mode/interval/warmup, timestep, waktu akhir, handover dan status recovery.

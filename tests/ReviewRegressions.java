@@ -40,7 +40,7 @@ public class ReviewRegressions {
     check(n(w,"ticks")==210 && n(w,"handover-count")==1,"Changing alignment must not silently postpone the scheduled first handover at 7s");
    }else if(test.equals("samples-retain-settings-and-original-seed")){
     w.command("set seed-value 42 setup repeat 6 [go] set seed-value 99 set alignment-weight 2 repeat 6 [go]");
-    check(n(w,"length first time-series-history")==22,"Every sample must retain run seed, leader IDs, handover count and all settings, not just metrics");
+    check(n(w,"length first time-series-history")==23,"Every sample must retain run seed, leader IDs, handover count, settings, and within-group alignment");
     check(n(w,"item 5 first time-series-history")==42,"Changing seed control mid-run must not rewrite the original run seed");
     check(n(w,"item 9 first time-series-history")==99,"Requested seed control must be retained separately for reproducibility");
     check(n(w,"item 13 first time-series-history")==2 && n(w,"item 13 last time-series-history")==1,"Live settings must be sampled without rewriting old samples");

@@ -16,8 +16,8 @@ public final class ExperimentRunner {
   }
 
   public static void main(String[] args) throws Exception {
-    if (args.length != 5) {
-      throw new IllegalArgumentException("usage: ExperimentRunner MODEL OUTPUT_DIR SEEDS_CSV DURATION_SECONDS POPULATION");
+    if (args.length < 5 || args.length > 7) {
+      throw new IllegalArgumentException("usage: ExperimentRunner MODEL OUTPUT_DIR SEEDS_CSV DURATION_SECONDS POPULATION [INTERVALS_CSV] [PRESET]");
     }
     Path model = Paths.get(args[0]).toAbsolutePath();
     Path output = Paths.get(args[1]).toAbsolutePath();
@@ -28,9 +28,24 @@ public final class ExperimentRunner {
     if (durationSeconds <= 0 || population < 30 || population > 300) {
       throw new IllegalArgumentException("duration must be positive; population must be 30..300");
     }
+    String[] intervalParts = (args.length >= 6 ? args[5] : "5,15,30").split(",");
+    int[] intervals = new int[intervalParts.length];
+    for (int i = 0; i < intervalParts.length; i++) {
+      intervals[i] = Integer.parseInt(intervalParts[i].trim());
+    }
+    String preset = (args.length >= 7 ? args[6] : "balanced").trim().toLowerCase();
+    String presetCmd;
+    if (preset.equals("balanced")) {
+      presetCmd = "apply-balanced";
+    } else if (preset.equals("close")) {
+      presetCmd = "apply-close";
+    } else if (preset.equals("loose")) {
+      presetCmd = "apply-loose";
+    } else {
+      throw new IllegalArgumentException("preset must be balanced, close, or loose: " + preset);
+    }
     Path summary = output.resolve("matched-seed-summary.csv");
     if (Files.exists(summary)) throw new IllegalStateException("summary already exists: " + summary);
-    int[] intervals = {5, 15, 30};
     for (String seedPart : seedParts) {
       int seed = Integer.parseInt(seedPart.trim());
       for (int interval : intervals) {
@@ -42,7 +57,7 @@ public final class ExperimentRunner {
       }
     }
     List<String> rows = new ArrayList<>();
-    rows.add("seed,interval_seconds,population,duration_seconds,ticks,handover_count,global_alignment,mean_assigned_leader_distance,average_speed,recovery_status,recovery_time_seconds");
+    rows.add("seed,preset,interval_seconds,population,duration_seconds,ticks,handover_count,global_alignment,within_group_alignment,mean_assigned_leader_distance,average_speed,recovery_status,recovery_time_seconds");
     for (String seedPart : seedParts) {
       int seed = Integer.parseInt(seedPart.trim());
       for (int interval : intervals) {
@@ -51,12 +66,10 @@ public final class ExperimentRunner {
         try {
           workspace.open(model.toString());
           int ticks = durationSeconds * 30;
-          String command = "set population " + population
+          String command = presetCmd
+              + " set population " + population
               + " set seed-value " + seed
               + " set max-speed 3.5 set max-acceleration 4"
-              + " set separation-weight 1.8 set alignment-weight 1.0"
-              + " set cohesion-weight 0.8 set leader-weight 1.4"
-              + " set perception-radius 9 set formation-radius 6 set noise-amplitude 0.08"
               + " set handover-interval-seconds " + interval
               + " set warmup-seconds 20 set auto-handover? true"
               + " set export-prefix \"" + logoString(prefix) + "\""
@@ -66,8 +79,9 @@ public final class ExperimentRunner {
           int handovers = (int) Math.round(number(workspace, "handover-count"));
           String recovery = String.valueOf(workspace.report("recovery-status"));
           double recoveryTime = number(workspace, "recovery-time");
-          String row = seed + "," + interval + "," + population + "," + durationSeconds + ","
+          String row = seed + "," + preset + "," + interval + "," + population + "," + durationSeconds + ","
               + actualTicks + "," + handovers + "," + number(workspace, "global-alignment") + ","
+              + number(workspace, "within-group-alignment") + ","
               + number(workspace, "assigned-leader-distance") + "," + number(workspace, "average-speed") + ","
               + recovery + "," + recoveryTime;
           rows.add(row);

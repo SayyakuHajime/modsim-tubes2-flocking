@@ -33,10 +33,10 @@ def monitor(x, y, width, height, label, reporter):
         reporter, "2", "1", "11", ""])
 
 
-def plot(x, y, right, bottom, title, x_label, y_label, ymax, pen_name, color, reporter):
+def plot(x, y, right, bottom, title, x_label, y_label, ymax, pens):
+    pen_lines = [f'"{name}" 1.0 0 {color} true "" "plot {reporter}"' for name, color, reporter in pens]
     return "\n".join(["PLOT", str(x), str(y), str(right), str(bottom), title, x_label, y_label,
-        "0.0", "100.0", "0.0", str(ymax), "true", "false", '"" ""', "PENS",
-        f'"{pen_name}" 1.0 0 {color} true "" "plot {reporter}"', ""])
+        "0.0", "100.0", "0.0", str(ymax), "true", "true" if len(pens) > 1 else "false", '"" ""', "PENS"] + pen_lines + [""])
 
 
 def build_interface():
@@ -72,17 +72,18 @@ def build_interface():
         "\n".join(["INPUTBOX", "250", "540", "520", "597", "export-prefix", "flocklab-run", "1", "0", "String", ""]),
         button(250, 605, 270, 33, "EXPORT FULL CSV (NO OVERWRITE)", "export-history"),
         monitor(840, 10, 210, 37, "Global alignment (0–1)", "global-alignment"),
-        monitor(1060, 10, 220, 37, "Follower → leader distance", "assigned-leader-distance"),
-        monitor(840, 51, 210, 37, "Average speed", "average-speed"),
-        monitor(1060, 51, 220, 37, "Leader count", "leader-count"),
-        monitor(840, 92, 210, 37, "Handover count", "handover-count"),
-        monitor(1060, 92, 220, 37, "Simulation time (s)", "simulation-time"),
-        monitor(840, 133, 210, 37, "Latest recovery state", "recovery-status"),
-        monitor(1060, 133, 220, 37, "Recovery time (s; -1 if n/a)", "recovery-time"),
-        plot(840, 178, 1280, 420, "Global heading alignment", "Ticks", "Alignment", 1,
-             "alignment", -2674135, "global-alignment"),
-        plot(840, 430, 1280, 672, "Mean assigned-leader distance", "Ticks", "Distance", 100,
-             "distance", -13345367, "assigned-leader-distance"),
+        monitor(1060, 10, 220, 37, "Within-group alignment", "within-group-alignment"),
+        monitor(840, 51, 210, 37, "Follower → leader distance", "assigned-leader-distance"),
+        monitor(1060, 51, 220, 37, "Average speed", "average-speed"),
+        monitor(840, 92, 210, 37, "Leader count", "leader-count"),
+        monitor(1060, 92, 220, 37, "Handover count", "handover-count"),
+        monitor(840, 133, 210, 37, "Simulation time (s)", "simulation-time"),
+        monitor(1060, 133, 220, 37, "Latest recovery state", "recovery-status"),
+        monitor(840, 174, 440, 37, "Recovery time (s; -1 if n/a)", "recovery-time"),
+        plot(840, 218, 1280, 440, "Heading alignment (global vs group)", "Ticks", "Alignment", 1,
+             [("global", -2674135, "global-alignment"), ("within-group", -10899396, "within-group-alignment")]),
+        plot(840, 450, 1280, 672, "Mean assigned-leader distance", "Ticks", "Distance", 100,
+             [("distance", -13345367, "assigned-leader-distance")]),
     ])
     return "\n".join(widgets)
 

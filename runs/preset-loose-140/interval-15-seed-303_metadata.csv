@@ -1,0 +1,24 @@
+key,value
+seed,303
+requested_seed_control,303
+population_final,140
+max_speed,3.5
+max_acceleration,4
+separation_weight,1.2
+alignment_weight,0.8
+cohesion_weight,0.6
+leader_weight,1
+perception_radius,12
+formation_radius,10
+noise_amplitude,0.12
+auto_handover,true
+handover_interval_seconds,15
+warmup_seconds,20
+fixed_timestep_seconds,1/30
+sample_interval_seconds,0.2
+final_tick,5400
+simulation_time_seconds,180
+handover_count,10
+recovery_status_latest,pending
+recovery_time_latest_seconds,-1
+recovery_interpretation,"pending at export is right-censored; recovery rule is operational, not biological"

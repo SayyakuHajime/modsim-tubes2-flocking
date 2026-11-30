@@ -1,54 +1,68 @@
 % !TeX root = ../main.tex
-\section{Rancangan pilot dan pengukuran}
-\subsection{Kondisi uji}
-Pilot membandingkan interval handover 5, 15, dan 30 detik. Setiap kondisi dijalankan dengan seed 101, 202, dan 303, sehingga terdapat sembilan run. Durasi setiap run adalah 60 detik, dengan warmup 20 detik. Seluruh parameter selain interval dipertahankan seperti pada Tabel~\ref{tab:parameters}.
+\section{Rancangan eksperimen dan pengukuran}
+\subsection{Desain eksperimen}
+Evaluasi kuantitatif dijalankan pada populasi penuh sebesar 140 burung (5 pemimpin dan 135 pengikut) dengan durasi 180 detik (5.400 \textit{tick}) dan masa pemanasan 20 detik, menggunakan tiga \textit{seed} yang dipasangkan (101, 202, dan 303). Percobaan dibagi menjadi dua blok utama:
+\begin{enumerate}
+  \item \textbf{Eksperimen frekuensi pergantian pemimpin}: membandingkan interval 5, 15, dan 30 detik pada \textit{preset Balanced} (9 eksekusi, menghasilkan 901 baris sampel per berkas).
+  \item \textbf{Eksperimen sensitivitas \textit{preset} interaksi}: membandingkan konfigurasi \textit{Close}, \textit{Balanced}, dan \textit{Loose} pada interval pergantian tetap 15 detik (9 eksekusi, dengan kelompok \textit{Balanced} dipakai bersama dari blok pertama).
+\end{enumerate}
+
+Parameter dasar dan perbandingan ketiga \textit{preset} dicantumkan pada Tabel~\ref{tab:parameters} dan Tabel~\ref{tab:presets-config}. Untuk setiap \textit{seed} pada blok pertama, lintasan pra-perlakuan ($t\le 20$ detik) diverifikasi identik antarinterval sebelum pergantian pemimpin pertama terjadi. Setelah pergantian berlangsung, urutan bilangan acak dapat bercabang karena pemilihan pemimpin baru turut mengonsumsi generator acak. Ringkasan metrik dihitung pada jendela pascapemanasan $t\in[20,180]$ detik menggunakan integrasi trapesium dibagi panjang jendela, lalu diringkas sebagai rerata dan simpangan baku antarseed.
 
 \begin{table}[ht]
 \centering\small
-\caption{Konfigurasi pilot yang dibaca dari runner dan CSV.}
+\caption{Parameter umum eksperimen utama dan sensitivitas \textit{preset}.}
 \label{tab:parameters}
 \begin{tabularx}{\linewidth}{@{}YlYl@{}}
 \toprule
 Parameter & Nilai & Parameter & Nilai \\
 \midrule
-Populasi & 30 & Jumlah pemimpin & 5 \\
-Timestep & $1/30$ s & Sampling & 0,2 s \\
-Batas speed & 3,5 & Batas percepatan & 4 \\
-Bobot separation & 1,8 & Bobot alignment & 1,0 \\
-Bobot cohesion & 0,8 & Bobot pemimpin & 1,4 \\
-Radius persepsi & 9 & Radius formasi & 6 \\
-Amplitudo noise & 0,08 & Warmup & 20 s \\
-Durasi run & 60 s & Interval handover & 5/15/30 s \\
+Populasi ($N$) & 140 burung & Jumlah pemimpin & 5 (L1--L5) \\
+Langkah waktu ($\Delta t$) & $1/30$ s & Interval perekaman & 0,2 s (6 \textit{tick}) \\
+Laju maksimum ($v_{\max}$) & 3,5 & Percepatan maksimum ($a_{\max}$) & 4,0 \\
+Masa pemanasan ($W$) & 20 s & Durasi total simulasi & 180 s (5.400 \textit{tick}) \\
+\textit{Seed} acak & 101, 202, 303 & Interval pergantian & 5 / 15 / 30 s \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption{Perbandingan parameter bobot, radius, dan \textit{noise} pada tiga \textit{preset} interaksi.}
+\label{tab:presets-config}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textit{Preset} & $w_s$ & $w_a$ & $w_c$ & $w_\ell$ & $r_p$ & $r_f$ & $\eta$ \\
+\midrule
+Close & 2,4 & 1,4 & 1,1 & 2,0 & 8 & 3 & 0,04 \\
+Balanced & 1,8 & 1,0 & 0,8 & 1,4 & 9 & 6 & 0,08 \\
+Loose & 1,2 & 0,8 & 0,6 & 1,0 & 12 & 10 & 0,12 \\
+\bottomrule
+\end{tabular}
+\end{table}
 \FloatBarrier
 
-Seed yang sama digunakan kembali pada ketiga kondisi. Data dari awal sampai akhir warmup untuk seed yang sama diperiksa dan cocok. Setelah handover, urutan pengambilan bilangan acak dapat berbeda karena pemilihan pemimpin juga menggunakan RNG. Dengan demikian, pencocokan seed menjamin kondisi awal yang sama pada pilot ini, bukan noise pascahandover yang identik di seluruh kondisi.
+\subsection{Definisi metrik pengukuran}
+Untuk menangkap dimensi keteraturan dan kekompakan kawanan secara menyeluruh, digunakan empat ukuran utama:
 
-Warmup digunakan sebagai pemisah periode awal dari jendela ringkasan, bukan sebagai bukti bahwa keadaan tunak sudah tercapai. Ringkasan metrik dihitung pada $t\in[20,60]$ detik. Dari sampel yang tersedia, rerata waktu dihitung menggunakan integrasi trapesium dibagi panjang jendela. Nilai per seed kemudian diringkas sebagai rerata dan simpangan baku antarseed.
-
-\subsection{Definisi metrik}
-Keselarasan global dihitung sebagai
+\textbf{1. Keselarasan arah global ($A$).} Terinspirasi dari parameter keteraturan polarisasi pada sistem partikel bergerak mandiri \cite{vicsek1995}, keselarasan global berbobot laju didefinisikan sebagai
 \begin{equation}
-A(t)=\frac{\left\|\sum_{i=1}^N\mathbf{v}_i(t)\right\|}
-{\sum_{i=1}^N\|\mathbf{v}_i(t)\|}.
+A(t)=\frac{\left\|\sum_{i=1}^N\mathbf{v}_i(t)\right\|}{\sum_{i=1}^N\|\mathbf{v}_i(t)\|},\qquad A(t)\in[0,1].
 \end{equation}
-Jika jumlah speed nol, nilainya ditetapkan nol. Metrik berada pada rentang 0 sampai 1 dan merupakan alignment berbobot speed. Arah beberapa subkelompok dapat saling meniadakan pada agregat ini; nilai rendah tidak selalu berarti setiap subkelompok tidak teratur.
+Karena lima subkelompok dapat bergerak pada fase orbit yang berbeda, arah antar-subkelompok berpotensi saling meniadakan dalam agregat global ini.
 
-Jarak terhadap pemimpin dihitung hanya untuk pengikut:
+\textbf{2. Keselarasan dalam kelompok ($A_{\mathrm{grp}}$).} Untuk memisahkan keteraturan lokal tiap subkelompok dari perbedaan arah antarkelompok, dihitung rerata keselarasan pada setiap peran aktif $g\in\mathcal{G}^+$:
 \begin{equation}
-D(t)=\frac{1}{N-5}\sum_{i\,\text{pengikut}}
-\|\mathbf{x}_i(t)-\mathbf{x}_{\ell(g_i)}(t)\|.
+A_g(t)=\frac{\left\|\sum_{i\in\mathcal{G}_g}\mathbf{v}_i(t)\right\|}{\sum_{i\in\mathcal{G}_g}\|\mathbf{v}_i(t)\|},\qquad A_{\mathrm{grp}}(t)=\frac{1}{|\mathcal{G}^+|}\sum_{g\in\mathcal{G}^+}A_g(t).
 \end{equation}
-Metrik ini mengukur kedekatan terhadap assigned leader, bukan semua aspek kepadatan atau keberhasilan menghindari tabrakan.
 
-Recovery memakai definisi operasional tambahan. Untuk handover pada waktu $s$, baseline $\bar{A}_{\mathrm{pre}}$ dan $\bar{D}_{\mathrm{pre}}$ adalah rerata sampel pada tiga detik sebelum $s$, tanpa tick handover. Keadaan memenuhi syarat stabil jika
+\textbf{3. Jarak rata-rata ke pemimpin ($D$).} Kekompakan pengikut terhadap pemimpin perannya diukur sebagai
 \begin{equation}
-A(t)\ge\bar{A}_{\mathrm{pre}}-0{,}05
-\quad\text{dan}\quad
-D(t)\le1{,}10\bar{D}_{\mathrm{pre}}.
+D(t)=\frac{1}{N-5}\sum_{i\,\text{pengikut}}\|\mathbf{x}_i(t)-\mathbf{x}_{\ell(g_i)}(t)\|.
 \end{equation}
-Syarat tersebut harus berlaku pada seluruh tick dalam jendela dua detik. Recovery time adalah selang sejak handover sampai jendela tersebut lengkap, termasuk waktu gangguan sebelumnya.
 
-Jika baseline belum cukup, statusnya \kode{insufficient-baseline}. Jika switch berikutnya terjadi sebelum pulih, kejadian sebelumnya diberi status \kode{censored}. Kejadian yang belum pulih ketika run berakhir tetap \kode{pending} dan diperlakukan sebagai right-censored. Nilai yang belum teramati tidak diganti dengan nol.
+\textbf{4. Waktu pemulihan pascapergantian.} Untuk pergantian pada waktu $s$, nilai acuan $\bar{A}_{\mathrm{pre}}$ dan $\bar{D}_{\mathrm{pre}}$ merupakan rerata sampel pada 3 detik sebelum $s$. Kawanan dinyatakan stabil apabila
+\begin{equation}
+A(t)\ge\bar{A}_{\mathrm{pre}}-0{,}05\quad\text{dan}\quad D(t)\le 1{,}10\bar{D}_{\mathrm{pre}}
+\end{equation}
+bertahan terus-menerus selama jendela 2 detik penuh. Kejadian yang terpotong pergantian berikutnya sebelum pulih dicatat sebagai tersensor (\kode{censored}), sedangkan kejadian yang belum pulih hingga akhir simulasi dicatat sebagai \kode{pending}. Kedua status tersebut diperlakukan sebagai data tersensor kanan dan tidak diganti dengan nilai nol.

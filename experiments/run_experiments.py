@@ -20,6 +20,9 @@ def main():
                         help="comma-separated explicit seeds; each seed runs under all three intervals")
     parser.add_argument("--duration-seconds", type=int, default=60)
     parser.add_argument("--population", type=int, default=30)
+    parser.add_argument("--intervals", default="5,15,30",
+                        help="comma-separated handover intervals in seconds")
+    parser.add_argument("--preset", choices=["balanced", "close", "loose"], default="balanced")
     args = parser.parse_args()
     if not (RUNTIME / "lib/app").is_dir():
         raise SystemExit(f"NetLogo runtime not found: {RUNTIME}")
@@ -50,7 +53,8 @@ def main():
     subprocess.run(["java", "-Xmx1g", "-Djava.awt.headless=true",
                     f"-Dnetlogo.extensions.dir={RUNTIME}/extensions",
                     "-cp", f"{build}{os.pathsep}{jars}", "ExperimentRunner", str(model), str(output),
-                    ",".join(seeds), str(args.duration_seconds), str(args.population)],
+                    ",".join(seeds), str(args.duration_seconds), str(args.population),
+                    args.intervals, args.preset],
                    cwd=ROOT, check=True)
 
 

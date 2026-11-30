@@ -157,8 +157,9 @@ to compute-next-velocity
   let cohesion-x 0
   let cohesion-y 0
   if any? nearby [
-    set separation-x mean [((xcor - [xcor] of myself) / ((xcor - [xcor] of myself) ^ 2 + (ycor - [ycor] of myself) ^ 2 + 0.1))] of nearby
-    set separation-y mean [((ycor - [ycor] of myself) / ((xcor - [xcor] of myself) ^ 2 + (ycor - [ycor] of myself) ^ 2 + 0.1))] of nearby
+    let inv-sqrt-n (1 / sqrt (count nearby))
+    set separation-x (sum [((xcor - [xcor] of myself) / ((xcor - [xcor] of myself) ^ 2 + (ycor - [ycor] of myself) ^ 2 + 0.1))] of nearby * inv-sqrt-n)
+    set separation-y (sum [((ycor - [ycor] of myself) / ((xcor - [xcor] of myself) ^ 2 + (ycor - [ycor] of myself) ^ 2 + 0.1))] of nearby * inv-sqrt-n)
     set alignment-x (mean [vel-x] of nearby - vel-x)
     set alignment-y (mean [vel-y] of nearby - vel-y)
     set cohesion-x (mean [xcor] of nearby - xcor)
@@ -167,9 +168,11 @@ to compute-next-velocity
   let target-x 0
   let target-y 0
   ifelse is-leader? [
-    let phase (role-id * 72 + ticks * 0.4)
-    set target-x (sin phase * 20 + sin (ticks / 12) * 18)
-    set target-y (cos phase * 12 + cos (ticks / 15) * 12)
+    let center-x (sin (ticks * 0.16) * 26)
+    let center-y (cos (ticks * 0.22) * 14)
+    let phase (role-id * 72 + ticks * 0.25)
+    set target-x (center-x + sin phase * 18)
+    set target-y (center-y + cos phase * 11)
   ] [
     let own-role role-id
     let assigned-leader one-of turtles with [is-leader? and role-id = own-role]
@@ -177,8 +180,18 @@ to compute-next-velocity
     set target-x ([xcor] of assigned-leader + sin offset-angle * formation-radius * 0.55)
     set target-y ([ycor] of assigned-leader + cos offset-angle * formation-radius * 0.55)
   ]
-  let leader-x (target-x - xcor)
-  let leader-y (target-y - ycor)
+  let leader-dx (target-x - xcor)
+  let leader-dy (target-y - ycor)
+  let leader-dist sqrt (leader-dx ^ 2 + leader-dy ^ 2)
+  let leader-x 0
+  let leader-y 0
+  if leader-dist > 0 [
+    ; Smoothly saturate leader steering beyond formation-radius
+    ; so separation, alignment, and cohesion remain effective during long-range re-aggregation.
+    let pull-scale (min (list 3.0 (leader-dist / max (list 1 formation-radius) * 2.0)))
+    set leader-x (leader-dx / leader-dist * pull-scale)
+    set leader-y (leader-dy / leader-dist * pull-scale)
+  ]
   ; Neighbor deltas point toward neighbors: negate them for repulsion.
   let acceleration-x (0 - separation-weight * separation-x + alignment-weight * alignment-x + cohesion-weight * cohesion-x + leader-weight * leader-x)
   let acceleration-y (0 - separation-weight * separation-y + alignment-weight * alignment-y + cohesion-weight * cohesion-y + leader-weight * leader-y)
@@ -227,6 +240,22 @@ to-report global-alignment
   report (sqrt (sum-x ^ 2 + sum-y ^ 2) / total-speed)
 end
 
+to-report group-alignment [role]
+  let members sort turtles with [role-id = role]
+  if empty? members [ report 0 ]
+  let total-speed sum (map [bird -> sqrt (([vel-x] of bird) ^ 2 + ([vel-y] of bird) ^ 2)] members)
+  if total-speed = 0 [ report 0 ]
+  let sum-x sum (map [bird -> [vel-x] of bird] members)
+  let sum-y sum (map [bird -> [vel-y] of bird] members)
+  report (sqrt (sum-x ^ 2 + sum-y ^ 2) / total-speed)
+end
+
+to-report within-group-alignment
+  let active-roles filter [role -> any? turtles with [role-id = role]] range 5
+  if empty? active-roles [ report 0 ]
+  report mean (map [role -> group-alignment role] active-roles)
+end
+
 to-report my-leader-distance
   let own-role role-id
   let assigned-leader first sort turtles with [is-leader? and role-id = own-role]
@@ -252,7 +281,7 @@ end
 
 to record-sample
   let ids map [role -> [who] of first sort turtles with [is-leader? and role-id = role]] range 5
-  let row sentence (list ticks (ticks / 30) global-alignment assigned-leader-distance average-speed run-seed handover-count (word ids)) parameter-signature
+  let row lput within-group-alignment (sentence (list ticks (ticks / 30) global-alignment assigned-leader-distance average-speed run-seed handover-count (word ids)) parameter-signature)
   ifelse empty? time-series-history
     [ set time-series-history fput row time-series-history ]
     [ ifelse item 0 first time-series-history = ticks
@@ -352,7 +381,7 @@ to export-history
   if (file-exists? timeseries-path) or (file-exists? events-path) or (file-exists? recovery-path) or (file-exists? metadata-path) [
     error "Export target already exists; choose a new export-prefix"
   ]
-  csv:to-file timeseries-path (fput ["tick" "sim_time_s" "global_alignment" "mean_assigned_leader_distance" "average_speed" "run_seed" "handover_count" "leader_ids" "population" "requested_seed" "max_speed" "max_acceleration" "separation_weight" "alignment_weight" "cohesion_weight" "leader_weight" "perception_radius" "formation_radius" "noise_amplitude" "auto_handover" "handover_interval_seconds" "warmup_seconds"] (reverse time-series-history))
+  csv:to-file timeseries-path (fput ["tick" "sim_time_s" "global_alignment" "mean_assigned_leader_distance" "average_speed" "run_seed" "handover_count" "leader_ids" "population" "requested_seed" "max_speed" "max_acceleration" "separation_weight" "alignment_weight" "cohesion_weight" "leader_weight" "perception_radius" "formation_radius" "noise_amplitude" "auto_handover" "handover_interval_seconds" "warmup_seconds" "within_group_alignment"] (reverse time-series-history))
   csv:to-file events-path (fput ["tick" "sim_time_s" "event_type" "role_id" "before_leader_id" "after_leader_id" "details"] (reverse events-history))
   csv:to-file recovery-path (fput ["switch_id" "start_tick" "event_type" "baseline_alignment" "baseline_mean_distance" "status" "stable_start_tick" "recovery_time_s"] (reverse recovery-history))
   let metadata-rows (list
@@ -909,8 +938,8 @@ MONITOR
 10
 1280
 47
-Follower → leader distance
-assigned-leader-distance
+Within-group alignment
+within-group-alignment
 2
 1
 11
@@ -919,6 +948,17 @@ MONITOR
 840
 51
 1050
+88
+Follower → leader distance
+assigned-leader-distance
+2
+1
+11
+
+MONITOR
+1060
+51
+1280
 88
 Average speed
 average-speed
@@ -927,10 +967,10 @@ average-speed
 11
 
 MONITOR
-1060
-51
-1280
-88
+840
+92
+1050
+129
 Leader count
 leader-count
 2
@@ -938,9 +978,9 @@ leader-count
 11
 
 MONITOR
-840
+1060
 92
-1050
+1280
 129
 Handover count
 handover-count
@@ -949,10 +989,10 @@ handover-count
 11
 
 MONITOR
-1060
-92
-1280
-129
+840
+133
+1050
+170
 Simulation time (s)
 simulation-time
 2
@@ -960,9 +1000,9 @@ simulation-time
 11
 
 MONITOR
-840
+1060
 133
-1050
+1280
 170
 Latest recovery state
 recovery-status
@@ -971,10 +1011,10 @@ recovery-status
 11
 
 MONITOR
-1060
-133
+840
+174
 1280
-170
+211
 Recovery time (s; -1 if n/a)
 recovery-time
 2
@@ -983,10 +1023,10 @@ recovery-time
 
 PLOT
 840
-178
+218
 1280
-420
-Global heading alignment
+440
+Heading alignment (global vs group)
 Ticks
 Alignment
 0.0
@@ -994,14 +1034,15 @@ Alignment
 0.0
 1
 true
-false
+true
 "" ""
 PENS
-"alignment" 1.0 0 -2674135 true "" "plot global-alignment"
+"global" 1.0 0 -2674135 true "" "plot global-alignment"
+"within-group" 1.0 0 -10899396 true "" "plot within-group-alignment"
 
 PLOT
 840
-430
+450
 1280
 672
 Mean assigned-leader distance
@@ -1039,9 +1080,9 @@ Model ini mengimplementasikan kawanan burung 2D yang terinspirasi video Birds-Sw
 
 - Agen berada pada bidang berbatas x = -60..60 dan y = -38..38. Wrapping dimatikan: burung di sisi berlawanan bukan tetangga melalui tepi dunia.
 - Lima pemimpin dibedakan melalui warna, ukuran lebih besar dan label L1–L5. Setiap pengikut mempunyai role penugasan. Penugasan tidak berubah kecuali burung dipromosikan; pemimpin lama menjadi pengikut dari role lamanya.
-- **Separation** mendorong burung menjauh dari tetangga menggunakan arah berlawanan terhadap delta posisi, dibobot terbalik dengan kuadrat jarak. **Alignment** mengarah ke rerata velocity tetangga. **Cohesion** mengarah ke rerata posisi tetangga. Tetangga diukur dalam perception-radius; tidak ada jaminan bebas tabrakan.
-- Pengikut tertarik ke offset stabil di sekitar pemimpin role-nya. Follower mempunyai pengetahuan global mengenai assigned leader, meskipun pemimpin di luar radius persepsi lokal.
-- Pemimpin diarahkan ke slot di sekitar pusat virtual bergerak. Lintasan ini asumsi implementasi untuk mengarahkan kawanan, bukan mekanisme biologis yang dapat dibuktikan dari video.
+- **Separation** mendorong burung menjauh dari tetangga menggunakan arah berlawanan terhadap delta posisi, dibobot terbalik dengan kuadrat jarak dan diskalakan dengan $1/\sqrt{m_i}$ agar gaya tolak tetap responsif pada kepadatan tinggi. **Alignment** mengarah ke rerata velocity tetangga. **Cohesion** mengarah ke rerata posisi tetangga. Tetangga diukur dalam perception-radius; tidak ada jaminan bebas tabrakan.
+- Pengikut tertarik ke offset stabil di sekitar pemimpin role-nya. Gaya tarik pemimpin disaturasi secara halus hingga magnitudo maksimum 3,0 di luar `formation-radius` agar separation, alignment, dan cohesion tetap bekerja saat pengikut mengejar dari jarak jauh. Follower mempunyai pengetahuan global mengenai assigned leader, meskipun pemimpin di luar radius persepsi lokal.
+- Pemimpin diarahkan ke slot di sekitar pusat virtual bergerak secara koheren (orbit terpadu) agar kelima sub-kelompok tetap membentuk satu kawanan besar yang mengalir. Lintasan ini asumsi implementasi untuk mengarahkan kawanan, bukan mekanisme biologis yang dapat dibuktikan dari video.
 - Update memakai dua fase: semua next-velocity dihitung dari state lama, lalu velocity dan posisi seluruh burung diterapkan. Integrasi Euler semi-implisit, timestep 1/30 detik, batas speed/acceleration, soft boundary dan clamp koordinat.
 - Kondisi awal pengikut tersebar acak lalu berkumpul mengikuti role. Noise merupakan gaya acak uniform yang dikendalikan seed; bukan turbulensi fisik atau inferensi dari rekaman.
 - `seed-value` baru efektif saat SETUP. `run-seed` mempertahankan seed asli run saat kontrol seed diubah di tengah jalan. Membaca metrik tidak mengonsumsi RNG simulasi atau mengubah trajectory.
@@ -1049,7 +1090,8 @@ Model ini mengimplementasikan kawanan burung 2D yang terinspirasi video Birds-Sw
 
 ### Metrik dan recovery
 
-- **global-alignment** = panjang jumlah vektor velocity / jumlah speed, pada rentang 0–1. Ini alignment berbobot speed, berbeda dari rerata heading unit pada prototipe web lama. Dua subkelompok teratur yang bergerak berlainan arah dapat memiliki alignment global rendah.
+- **global-alignment** = panjang jumlah vektor velocity / jumlah speed seluruh burung, pada rentang 0–1. Dua subkelompok teratur yang bergerak berlainan arah dapat memiliki alignment global lebih rendah.
+- **within-group-alignment** = rata-rata alignment berbobot speed di dalam masing-masing dari lima sub-kelompok role (0–4), untuk membedakan kekompakan internal sub-kelompok dari keselarasan global.
 - **assigned-leader-distance** = rerata jarak pengikut ke pemimpin role-nya; pemimpin tidak termasuk pembagi.
 - Monitor juga menampilkan average-speed, simulation-time, leader-count dan handover-count.
 - Recovery adalah definisi operasional tambahan. Baseline dihitung dari sampel pada 3 detik **sebelum** switch, tidak termasuk tick switch. Alignment harus >= baseline alignment − 0.05 dan jarak <= baseline jarak × 1.10 terus selama dua detik penuh. Pemeriksaan dilakukan setiap tick.
@@ -1062,7 +1104,7 @@ Riwayat disimpan lengkap, newest-first, bukan ring buffer. Sampling setiap enam 
 
 Set `export-prefix` ke nama file lokal tanpa ekstensi; direktori parent harus sudah ada. Klik **EXPORT FULL CSV (NO OVERWRITE)** untuk menghasilkan:
 
-- `_timeseries.csv`: 22 kolom; tick, waktu simulasi, tiga metrik, run seed, handover count, lima leader IDs berurutan role, dan seluruh parameter saat sampel. Header adalah skema kanonis.
+- `_timeseries.csv`: 23 kolom; tick, waktu simulasi, metrik global, run seed, handover count, lima leader IDs berurutan role, seluruh parameter saat sampel, dan `within_group_alignment`. Header adalah skema kanonis.
 - `_events.csv`: tick, waktu, tipe event, role, before/after leader ID dan detail perubahan parameter. Satu switch-all menghasilkan lima baris role pada tick sama.
 - `_recovery.csv`: switch ID, start tick, tipe, baseline, status, stable-start tick dan elapsed recovery.
 - `_metadata.csv`: seed asli, requested seed control, parameter terakhir, timestep, waktu akhir dan interpretasi recovery.
